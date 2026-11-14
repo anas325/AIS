@@ -10,7 +10,9 @@ Gets data into the platform: live AIS messages into Kafka, and (planned) referen
 | Producer message schema | `producer/schemas.py` | Planned |
 | Producer Dockerfile | `producer/Dockerfile` | Planned |
 | Consumer (Kafka -> bronze Delta) | `consumer/main.py`, `consumer/Dockerfile` | Implemented; tested end to end against local Kafka + MinIO |
-| Batch reference data (weather, ports -> bronze) | `batch/weather.py`, `batch/ports.py` | Planned |
+| Batch loader: ports (WPI, UN/LOCODE -> bronze) | `batch/ports.py` | Implemented; run live |
+| Batch loader: marine weather (Open-Meteo -> bronze) | `batch/weather.py` | Implemented; run live |
+| Batch shared helpers (bronze writer, HTTP retry) | `batch/common.py` | Implemented |
 
 ## Producer
 
@@ -108,6 +110,59 @@ docker compose --profile apps up -d consumer         # in compose (opt-in profil
 - No metrics exposed to Prometheus yet (lag is visible via `kafka-exporter`).
 - The compose service is untested at runtime; the image builds and imports.
 
+## Batch loaders
+
+Reference data pulled on demand (later scheduled by Airflow's `ingest_reference_data` DAG) into bronze Delta tables on MinIO. Run manually for now:
+
+```bash
+uv run python ingestion/batch/ports.py [wpi|locode|all]   # default: all
+uv run python ingestion/batch/weather.py                   # needs ports_wpi loaded first
+```
+
+### Bronze table shape (all batch tables)
+
+Raw, append-only snapshots, same shape everywhere (`batch/common.py`):
+
+| Column | Notes |
+| --- | --- |
+| `source` | `wpi`, `unlocode`, `open-meteo-marine` |
+| `record_key` | Natural key within the source |
+| `payload` | The record as received, JSON-encoded |
+| `fetched_at` | Snapshot time; identical for every row of one run |
+| `ingest_date` | Partition column, `YYYY-MM-DD` UTC |
+
+Each run **appends a full snapshot**; the latest snapshot is the rows with `max(fetched_at)`. Silver/dbt should read the latest (or keep history deliberately). Re-running on the same day adds another snapshot.
+
+### Ports (`ports.py`)
+
+| Table | Source | Records | Key |
+| --- | --- | --- | --- |
+| `bronze/ports_wpi` | NGA World Port Index via an ArcGIS FeatureServer mirror (paginated, 109 attributes per port incl. `UN_LOCODE`, `Harbor_Size`, `Latitude`, `Longitude`, depths, facilities) | 3,807 | WPI port number |
+| `bronze/ports_unlocode` | UN/LOCODE code list, CSV from the DataHub mirror | 116,476 | country + location, e.g. `NLRTM` (country-header rows with no location get `XX:rowN`) |
+
+Config: `WPI_URL`, `LOCODE_URL`.
+
+Caveats:
+- **WPI is a mirror, not the official feed.** The official NGA download (msi.nga.mil) redirected/503'd when tried, so no official URL is wired in. The mirror's service is named `WPI_Ports2017` but its edit date is recent; the real edition is **unverified**. Point `WPI_URL` at a better source if you find one.
+- The DataHub LOCODE copy is not an official UNECE release and its licence is unclear.
+
+### Weather (`weather.py`)
+
+Open-Meteo Marine API (free, no key) -> `bronze/weather_marine`, one record per location per run: the full hourly forecast response plus requested coordinates (`record_key` = location id).
+
+- Variables: wave height/direction/period, swell height/direction/period, wind-wave height, ocean current velocity/direction, sea surface temperature.
+- Locations: Large-harbour ports from the latest `ports_wpi` snapshot (174 of them), or `WEATHER_LOCATIONS` JSON `[{"id","lat","lon"}]`. Coordinates are batched (50 per request) with a 0.5s pause between requests.
+- Config: `WEATHER_LOCATIONS`, `WEATHER_HARBOR_SIZES` (default `Large`), `WEATHER_MAX_LOCATIONS` (100), `WEATHER_FORECAST_DAYS` (7), `WEATHER_BATCH_SIZE` (50), `OPEN_METEO_MARINE_URL`.
+- **Inland and river ports return all-null values**: Open-Meteo has no marine grid cell there. In a live run of 20 large ports, 8 were all-null (e.g. Montreal). Bronze keeps them raw; filter in silver, or pick locations differently (nearest sea point, or offshore approach points).
+- Each run appends a new snapshot, so repeated runs build a forecast history.
+
+### Batch notes and known gaps
+
+- Unit tests: `tests/unit/test_batch.py` (row building, key logic, location selection, response pairing). The live run against the real APIs and MinIO was done manually.
+- Same single-writer caveat as the consumer: no DynamoDB lock table, so do not run two loaders against the same table at once.
+- Not yet scheduled; no Airflow DAG, no Dockerfile for the loaders.
+- Not loaded yet: MID-to-country and AIS ship-type seeds, OpenSanctions, EEZ polygons, NDBC/CO-OPS observations.
+
 ## Dependencies
 
-`websockets`, `confluent-kafka`, `python-dotenv`, `deltalake`, `arro3-core`; `pytest` as a dev dependency (declared in the root `pyproject.toml`).
+`websockets`, `confluent-kafka`, `python-dotenv`, `deltalake`, `arro3-core`, `httpx`; `pytest` as a dev dependency (declared in the root `pyproject.toml`).

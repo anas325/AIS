@@ -223,6 +223,25 @@ services:
       minio-init:
         condition: service_completed_successfully
 
+  # ------------------------------------------------------------ Notebooks
+  # Opt-in:  docker compose --profile notebooks up -d jupyter
+  # Spark runs in local mode inside this container (Delta + S3A to MinIO).
+  jupyter:
+    profiles: ["notebooks"]
+    build: infra/jupyter
+    ports:
+      - "127.0.0.1:${JUPYTER_PORT:-8888}:8888"
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-ais-dev}
+    volumes:
+      - ./notebooks:/workspace/notebooks
+      - jupyter-ivy:/home/spark/.ivy2  # cache downloaded Spark packages
+    depends_on:
+      - minio
+
   # ------------------------------------------------------------ Monitoring
   prometheus:
     image: prom/prometheus:v2.55.1
@@ -254,5 +273,6 @@ volumes:
   minio-data:
   postgres-data:
   pgadmin-data:
+  jupyter-ivy:
   prometheus-data:
   grafana-data:
