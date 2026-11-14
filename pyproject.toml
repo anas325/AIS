@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "confluent-kafka>=2.16.1",
+    "cryptography>=50.0.2",
     "python-dotenv>=1.2.4",
     "websockets>=17.4",
 ]

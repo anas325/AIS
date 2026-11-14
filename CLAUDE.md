@@ -1,0 +1,58 @@
+# AIS Maritime Pipeline
+
+End-to-end data engineering project: live vessel positions from aisstream.io flow through Kafka into a medallion lakehouse (bronze/silver/gold) and a Postgres serving DB, visualised in Grafana/Superset/Power BI.
+
+## Architecture
+
+```
+aisstream.io (wss) -> producer -> Kafka [ais.raw, ais.dlq]
+                                    |-> consumer      -> bronze (Delta/Parquet on MinIO)
+                                    |-> Spark stream  -> clean + geofence -> Postgres (serving)
+weather / ports APIs -> ingestion/batch -> bronze
+bronze -> Spark batch (bronze_to_silver) -> silver -> dbt (staging/intermediate/marts) -> gold
+Airflow orchestrates reference-data ingestion and silver_to_gold.
+Prometheus + Grafana monitor Kafka and the serving DB.
+```
+
+## Repository layout
+
+- `ingestion/producer/` – websocket -> Kafka (`main.py` exists; `schemas.py`, `Dockerfile` planned)
+- `ingestion/consumer/` – Kafka -> bronze
+- `ingestion/batch/` – weather and port reference data -> bronze
+- `streaming/spark_stream/` – `job.py` (I/O wiring) + `transformations.py` (pure functions, unit-tested)
+- `batch/spark_jobs/` – bronze -> silver
+- `dbt/` – staging / intermediate / marts, seeds hold port geofences
+- `airflow/dags/`, `airflow/plugins/`
+- `infra/` – Kafka topic configs, Postgres `init.sql`, Prometheus, Grafana (dashboard JSON committed)
+- `tests/unit`, `tests/integration`
+- `docs/decisions.md` – record why Kafka, why Delta, trade-offs when making design choices
+
+Not everything above exists yet; the target tree is the plan. Only the producer and `infra/` basics are implemented so far.
+
+## Commands
+
+- Python env: `uv sync`; run with `uv run ...` (Python >= 3.14, `package = false`, so it is an app, not a library)
+- Run producer locally: `uv run python ingestion/producer/main.py`
+- Stack: `cp .env.example .env`, fill in secrets, then `docker compose up -d`
+- Planned Makefile targets: `make up / down / test / lint`; lint with ruff, test with pytest
+
+## Local service endpoints
+
+| Service | URL / port |
+| --- | --- |
+| Kafka (host) | `localhost:9092`; inside compose use `kafka:29092` |
+| MinIO console | http://localhost:9001 (buckets: `bronze`, `silver`, `gold`) |
+| Postgres | `localhost:5432`, DBs `ais` (serving) and `airflow` |
+| Spark master UI | http://localhost:8080 |
+| Airflow | http://localhost:8085 |
+| Prometheus / Grafana | http://localhost:9090 / http://localhost:3000 |
+
+## Conventions
+
+- **Secrets:** never commit `.env`. Add new variables to `.env.example`. The producer reads `AIS_API_KEY` from `ingestion/.env` or the environment.
+- **Kafka:** topic `ais.raw` is keyed by MMSI so each vessel stays ordered within a partition. Unparseable/invalid records go to `ais.dlq`. Auto topic creation is off; topics are created by `kafka-init` in compose.
+- **Bronze is raw and immutable** – store messages as received; all cleaning happens in silver and later.
+- **Keep Spark logic in pure functions** (`transformations.py`) so it is testable without a cluster.
+- **Tests:** unit tests for parsers/transformations; integration tests exercise producer -> Kafka -> consumer.
+- **dbt:** model naming `stg_*`, `int_*`, `fct_*`, `dim_*`.
+- Pin image and dependency versions; this project is a portfolio piece, so keep README, diagrams and decisions doc current.
