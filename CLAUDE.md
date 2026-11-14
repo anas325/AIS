@@ -29,6 +29,10 @@ Prometheus + Grafana monitor Kafka and the serving DB.
 
 Not everything above exists yet; the target tree is the plan. Only the producer and `infra/` basics are implemented so far.
 
+## Module documentation
+
+Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`.
+
 ## Commands
 
 - Python env: `uv sync`; run with `uv run ...` (Python >= 3.14, `package = false`, so it is an app, not a library)
@@ -41,6 +45,7 @@ Not everything above exists yet; the target tree is the plan. Only the producer 
 | Service | URL / port |
 | --- | --- |
 | Kafka (host) | `localhost:9092`; inside compose use `kafka:29092` |
+| Kafka UI | http://localhost:8090 |
 | MinIO console | http://localhost:9001 (buckets: `bronze`, `silver`, `gold`) |
 | Postgres | `localhost:5432`, DBs `ais` (serving) and `airflow` |
 | Spark master UI | http://localhost:8080 |
@@ -55,4 +60,4 @@ Not everything above exists yet; the target tree is the plan. Only the producer 
 - **Keep Spark logic in pure functions** (`transformations.py`) so it is testable without a cluster.
 - **Tests:** unit tests for parsers/transformations; integration tests exercise producer -> Kafka -> consumer.
 - **dbt:** model naming `stg_*`, `int_*`, `fct_*`, `dim_*`.
-- Pin image and dependency versions; this project is a portfolio piece, so keep README, diagrams and decisions doc current.
+- Pin image and dependency versions (exception: MinIO uses Chainguard `:latest` because MinIO no longer publishes images to Docker Hub/quay.io); this project is a portfolio piece, so keep README, diagrams and decisions doc current.

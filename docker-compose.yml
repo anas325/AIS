@@ -67,6 +67,18 @@ services:
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists \
           --topic ais.dlq --partitions 1 --replication-factor 1 --config retention.ms=604800000
 
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - "${KAFKA_UI_PORT:-8090}:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      DYNAMIC_CONFIG_ENABLED: "false"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
   kafka-exporter:
     image: danielqsj/kafka-exporter:v1.8.0
     command: ["--kafka.server=kafka:29092"]
@@ -75,8 +87,10 @@ services:
         condition: service_healthy
 
   # ------------------------------------------------------- Object storage
+  # MinIO stopped publishing images to Docker Hub/quay.io; Chainguard's free tier
+  # only serves :latest, so these two cannot be version-pinned.
   minio:
-    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     ports:
       - "${MINIO_API_PORT:-9000}:9000"
@@ -86,26 +100,18 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
+  # The client image has no shell, so this is a single mc command; it retries
+  # (restart: on-failure) until minio accepts connections, then exits 0.
   minio-init:
-    image: minio/mc:RELEASE.2024-11-21T17-21-54Z
+    image: cgr.dev/chainguard/minio-client:latest
     depends_on:
-      minio:
-        condition: service_healthy
-    restart: "no"
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
-        mc mb --ignore-existing local/bronze local/silver local/gold
+      - minio
+    restart: on-failure
+    entrypoint: ["mc"]
+    command: ["mb", "--ignore-existing", "local/bronze", "local/silver", "local/gold"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
 
   # --------------------------------------------------------------- Postgres
   # One instance, three databases: serving (ais), airflow metadata, dbt target.
