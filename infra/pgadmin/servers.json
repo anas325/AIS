@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "AIS Postgres",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "ais",
+      "Username": "ais",
+      "SSLMode": "prefer"
+    }
+  }
+}

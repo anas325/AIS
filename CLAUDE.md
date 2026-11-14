@@ -48,6 +48,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 | Kafka UI | http://localhost:8090 |
 | MinIO console | http://localhost:9001 (buckets: `bronze`, `silver`, `gold`) |
 | Postgres | `localhost:5432`, DBs `ais` (serving) and `airflow` |
+| pgAdmin | http://localhost:5050 (server "AIS Postgres" pre-registered; enter `POSTGRES_PASSWORD` on first connect) |
 | Spark master UI | http://localhost:8080 |
 | Airflow | http://localhost:8085 |
 | Prometheus / Grafana | http://localhost:9090 / http://localhost:3000 |
