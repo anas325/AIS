@@ -4,7 +4,11 @@ Interactive exploration of the lakehouse with PySpark. Notebooks are read-only c
 
 ## Running
 
-Spark runs in **local mode inside a Jupyter container** (the host has no Java/PySpark). The image (`infra/jupyter/Dockerfile`) is `apache/spark:3.5.3` plus `pyspark==3.5.3`, `delta-spark==3.2.1` and JupyterLab. On first use Spark downloads `delta-spark` and `hadoop-aws` jars (about 280 MB, mostly the AWS SDK) into the `jupyter-ivy` volume; later runs reuse them.
+The notebook is the Spark **driver**, running in a Jupyter container (the host has no Java/PySpark), and its jobs execute on the compose cluster (`spark-master` + `spark-worker`, `spark://spark-master:7077`). The image (`infra/jupyter/Dockerfile`) is `apache/spark:3.5.3` plus `pyspark==3.5.3`, `delta-spark==3.2.1` and JupyterLab, so driver and cluster share the same Spark and Python (3.8) versions.
+
+The cluster images have no Delta or S3 jars. The driver resolves `delta-spark` and `hadoop-aws` (about 280 MB, mostly the AWS SDK) from Maven Central into the `jupyter-ivy` volume and ships them to the executors, so the cluster needs no changes. Set `SPARK_MASTER=local[*]` (env var for the container) to run in-process instead.
+
+Driver networking: executors connect back to the driver, so the notebook sets `spark.driver.host` to the container IP and pins `spark.driver.port=7001` / `spark.blockManager.port=7002` (reachable inside the compose network; not published to the host). It requests 2 cores and 1 GB per executor to fit the worker (2 cores, 2 GB).
 
 ```bash
 docker compose --profile notebooks up -d jupyter   # then open http://localhost:8888
@@ -12,7 +16,7 @@ docker compose --profile notebooks up -d jupyter   # then open http://localhost:
 
 Login token is `JUPYTER_TOKEN` (default `ais-dev`; see `.env.example`). The port is bound to `127.0.0.1` only. `./notebooks` is mounted at `/workspace/notebooks`, so edits persist on the host.
 
-Headless run (useful as a smoke test):
+Headless run (useful as a smoke test; verified on the cluster, completes in about 70 s once the jars are cached):
 
 ```bash
 docker compose --profile notebooks run --rm --no-deps jupyter \
@@ -41,6 +45,7 @@ docker compose --profile notebooks run --rm --no-deps jupyter \
 
 ## Known gaps
 
-- Spark runs in local mode, not on the `spark-master`/`spark-worker` cluster.
+- Only one notebook at a time can hold the worker's 2 cores; a second Spark session will wait for resources (or use `SPARK_MASTER=local[*]`). Stop sessions with `spark.stop()` (last cell).
+- The driver ports (7001/7002) are fixed, so two concurrent cluster-mode notebooks will collide.
 - Package jars are fetched from Maven Central at runtime, so the first run needs internet access.
 - No notebooks yet for silver/gold or the serving DB.
