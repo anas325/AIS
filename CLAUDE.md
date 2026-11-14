@@ -24,6 +24,7 @@ Prometheus + Grafana monitor Kafka and the serving DB.
 - `dbt/` – staging / intermediate / marts, seeds hold port geofences
 - `airflow/dags/`, `airflow/plugins/`
 - `infra/` – Kafka topic configs, Postgres `init.sql`, Prometheus, Grafana (dashboard JSON committed)
+- `notebooks/` – PySpark exploration notebooks (`00_exploration.ipynb` checks bronze); run in the Jupyter container
 - `tests/unit`, `tests/integration`
 - `docs/decisions.md` – record why Kafka, why Delta, trade-offs when making design choices
 
@@ -31,7 +32,7 @@ Not everything above exists yet; the target tree is the plan. Only the producer,
 
 ## Module documentation
 
-Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`.
+Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`, `notebooks/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`, `infra/doc.md`, `notebooks/doc.md`.
 
 ## Commands
 
@@ -39,6 +40,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 - Run producer locally: `uv run python ingestion/producer/main.py`
 - Run consumer locally: `uv run python ingestion/consumer/main.py` (or `docker compose --profile apps up -d consumer`)
 - Run batch loaders: `uv run python ingestion/batch/ports.py` then `uv run python ingestion/batch/weather.py`
+- Notebooks: `docker compose --profile notebooks up -d jupyter`, then http://localhost:8888 (token `JUPYTER_TOKEN`, default `ais-dev`). Commit notebooks without outputs.
 - Unit tests: `uv run pytest tests/unit`
 - Stack: `cp .env.example .env`, fill in secrets, then `docker compose up -d`
 - Planned Makefile targets: `make up / down / test / lint`; lint with ruff, test with pytest
@@ -52,6 +54,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 | MinIO console | http://localhost:9001 (buckets: `bronze`, `silver`, `gold`) |
 | Postgres | `localhost:5432`, DBs `ais` (serving) and `airflow` |
 | pgAdmin | http://localhost:5050 (server "AIS Postgres" pre-registered; enter `POSTGRES_PASSWORD` on first connect) |
+| Jupyter (opt-in `notebooks` profile) | http://localhost:8888 |
 | Spark master UI | http://localhost:8080 |
 | Airflow | http://localhost:8085 |
 | Prometheus / Grafana | http://localhost:9090 / http://localhost:3000 |

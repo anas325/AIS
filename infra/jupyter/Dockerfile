@@ -9,7 +9,8 @@ RUN apt-get update \
  && pip3 install --no-cache-dir pyspark==3.5.3 delta-spark==3.2.1 jupyterlab==4.3.4
 
 ENV HOME=/home/spark
-RUN mkdir -p /home/spark /workspace && chown -R spark:spark /home/spark /workspace
+# .ivy2 must exist and be owned by spark so the named volume mounted there inherits that.
+RUN mkdir -p /home/spark/.ivy2 /workspace && chown -R spark:spark /home/spark /workspace
 USER spark
 WORKDIR /workspace
 

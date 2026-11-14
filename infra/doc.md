@@ -19,6 +19,10 @@ Web UI at http://localhost:5050, run in single-user mode (no login screen). The 
 
 Variables: `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT` (see `.env.example`).
 
+## Jupyter (notebooks)
+
+`jupyter/Dockerfile` builds the opt-in `jupyter` service (profile `notebooks`): `apache/spark:3.5.3` + PySpark 3.5.3 + Delta 3.2.1 + JupyterLab, with Spark in local mode talking to MinIO over S3A. See `notebooks/doc.md`. Variables: `JUPYTER_PORT`, `JUPYTER_TOKEN`. The `.ivy2` directory is created in the image so the `jupyter-ivy` volume inherits `spark` ownership (without it Spark cannot cache packages).
+
 ## Known gaps
 
 - `init.sql` only runs on a fresh `postgres-data` volume; schema changes need a migration or `docker compose down -v`.
