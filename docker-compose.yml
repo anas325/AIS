@@ -204,6 +204,25 @@ services:
       airflow-init:
         condition: service_completed_successfully
 
+  # ------------------------------------------------------------ Ingestion apps
+  # Opt-in:  docker compose --profile apps up -d
+  consumer:
+    profiles: ["apps"]
+    build:
+      context: .
+      dockerfile: ingestion/consumer/Dockerfile
+    restart: unless-stopped
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      S3_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+
   # ------------------------------------------------------------ Monitoring
   prometheus:
     image: prom/prometheus:v2.55.1

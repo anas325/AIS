@@ -27,7 +27,7 @@ Prometheus + Grafana monitor Kafka and the serving DB.
 - `tests/unit`, `tests/integration`
 - `docs/decisions.md` – record why Kafka, why Delta, trade-offs when making design choices
 
-Not everything above exists yet; the target tree is the plan. Only the producer and `infra/` basics are implemented so far.
+Not everything above exists yet; the target tree is the plan. Only the producer, consumer and `infra/` basics are implemented so far.
 
 ## Module documentation
 
@@ -37,6 +37,8 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 
 - Python env: `uv sync`; run with `uv run ...` (Python >= 3.14, `package = false`, so it is an app, not a library)
 - Run producer locally: `uv run python ingestion/producer/main.py`
+- Run consumer locally: `uv run python ingestion/consumer/main.py` (or `docker compose --profile apps up -d consumer`)
+- Unit tests: `uv run pytest tests/unit`
 - Stack: `cp .env.example .env`, fill in secrets, then `docker compose up -d`
 - Planned Makefile targets: `make up / down / test / lint`; lint with ruff, test with pytest
 
