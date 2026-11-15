@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: silver
+    description: >
+      Delta tables written by the bronze_to_silver Spark job (see batch/doc.md).
+      Read in place by DuckDB's delta extension; nothing is copied.
+    meta:
+      external_location: "delta_scan('s3://silver/{name}')"
+    tables:
+      - name: ais_positions
+        description: Cleaned position reports, one row per Kafka message.
+        columns:
+          - name: mmsi
+            data_tests: [not_null]
+          - name: event_ts
+            data_tests: [not_null]
+      - name: ais_static
+        description: Vessel static/voyage messages. Fields a message does not carry are null.
+        columns:
+          - name: mmsi
+            data_tests: [not_null]
+      - name: ports
+        description: World Port Index, latest snapshot.
+        columns:
+          - name: port_id
+            data_tests: [unique, not_null]
+      - name: locodes
+        description: UN/LOCODE, latest snapshot.
+        columns:
+          - name: locode
+            data_tests: [unique, not_null]
+      - name: weather_marine_hourly
+        description: Hourly marine forecasts per port and forecast issue time.

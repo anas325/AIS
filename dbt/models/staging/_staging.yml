@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_ais_positions
+    description: Silver positions with a single-column surrogate key from the Kafka coordinates.
+    columns:
+      - name: position_key
+        data_tests: [unique, not_null]
+  - name: stg_ais_static
+    columns:
+      - name: static_key
+        data_tests: [unique, not_null]
+  - name: stg_ports
+    columns:
+      - name: port_id
+        data_tests: [unique, not_null]
+  - name: stg_locodes
+    columns:
+      - name: locode
+        data_tests: [unique, not_null]
+  - name: stg_weather_marine_hourly
+    description: One row per port, valid hour and forecast issue time.

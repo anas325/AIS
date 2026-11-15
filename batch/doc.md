@@ -9,7 +9,7 @@ Spark batch jobs that transform lake layers. Not to be confused with `ingestion/
 | Silver transformations (pure DataFrame functions) | `spark_jobs/silver_transforms.py` | Implemented; 13 Spark unit tests pass |
 | Bronze -> silver job | `spark_jobs/bronze_to_silver.py` | Implemented; **only partly verified live** (see below) |
 | Compose job service | `docker-compose.yml`, service `bronze-to-silver`, profile `jobs` | Implemented |
-| Silver -> gold | | Planned (dbt + Airflow `silver_to_gold`) |
+| Silver -> gold | `../dbt/` | dbt models implemented (see `dbt/doc.md`); Airflow `silver_to_gold` DAG planned |
 
 ## Silver tables
 
@@ -84,6 +84,6 @@ The container mounts `./batch` and `./tests` read-only for this. The tests found
 
 - Run the job once end to end and check the silver tables (a `01_silver_checks` notebook is the natural follow-up).
 - Not scheduled; no Airflow DAG yet.
-- Silver is append-only per message. There is no vessel dimension (latest non-null static attributes per MMSI) yet; that belongs in dbt `dim_vessel`.
+- Silver is append-only per message. There is no vessel dimension (latest non-null static attributes per MMSI) yet; that is now `dim_vessel` in dbt.
 - `ExtendedClassBPositionReport` also carries a name, ship type and dimensions; only the position is used.
 - AIS volume is small now; for large volumes consider `OPTIMIZE`/compaction, since each run adds small files.

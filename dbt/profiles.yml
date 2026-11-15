@@ -1,0 +1,28 @@
+ais:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Working catalogue only (views, intermediate tables, seeds). Gold itself lives in s3://gold.
+      path: "{{ env_var('DBT_DUCKDB_PATH', '/dbt_state/ais.duckdb') }}"
+      threads: 4
+      extensions:
+        - httpfs
+        - delta
+        - postgres
+      # Serving copy of gold: marts are also written to the analytics schema of the ais database
+      # (see macros/publish.sql). Attached as catalogue "pg".
+      attach:
+        - path: "dbname=ais host={{ env_var('POSTGRES_HOST', 'postgres') }} user={{ env_var('POSTGRES_USER') }} password={{ env_var('POSTGRES_PASSWORD') }}"
+          alias: pg
+          type: postgres
+      # Used for reading silver (delta_scan on s3://silver/...) and writing gold Parquet.
+      secrets:
+        - type: s3
+          key_id: "{{ env_var('MINIO_ROOT_USER') }}"
+          secret: "{{ env_var('MINIO_ROOT_PASSWORD') }}"
+          region: us-east-1
+          endpoint: "{{ env_var('S3_ENDPOINT_HOST', 'minio:9000') }}"
+          use_ssl: false
+          url_style: path
+      external_root: "s3://gold"

@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_vessel_static_latest
+    description: Latest non-null static attribute per MMSI.
+    columns:
+      - name: mmsi
+        data_tests: [unique, not_null]
+  - name: int_position_port_matches
+    description: Positions inside a port geofence, assigned to the nearest port.
+    columns:
+      - name: position_key
+        data_tests: [unique, not_null]
+  - name: int_port_visits
+    description: One row per vessel visit to a port geofence.
+    columns:
+      - name: port_call_id
+        data_tests: [unique, not_null]
+  - name: int_weather_latest_forecast
+    description: >
+      Most recently issued forecast per port and valid hour
+      (uniqueness of port_id + valid_time is checked in tests/assert_weather_forecast_grain.sql).

@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: dim_vessel
+    description: One row per vessel (MMSI), with the latest non-null static attributes.
+    columns:
+      - name: mmsi
+        data_tests: [unique, not_null]
+      - name: ship_category
+        description: Coarse category derived from the AIS ship type code.
+
+  - name: dim_port
+    description: One row per World Port Index port, with geofence radius and LOCODE enrichment.
+    columns:
+      - name: port_id
+        data_tests: [unique, not_null]
+      - name: geofence_radius_km
+        data_tests: [not_null]
+
+  - name: fct_vessel_positions
+    description: One row per cleaned position report, tagged with the port geofence it falls in.
+    columns:
+      - name: position_key
+        data_tests: [unique, not_null]
+      - name: mmsi
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vessel'), field: mmsi}
+      - name: port_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_port'), field: port_id}
+
+  - name: fct_port_calls
+    description: One row per vessel visit to a port geofence.
+    columns:
+      - name: port_call_id
+        data_tests: [unique, not_null]
+      - name: mmsi
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vessel'), field: mmsi}
+      - name: port_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_port'), field: port_id}
+
+  - name: fct_port_daily_traffic
+    description: One row per port per day with vessels in the geofence, arrivals, departures and weather.
+    columns:
+      - name: port_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_port'), field: port_id}
+      - name: traffic_date
+        data_tests: [not_null]
+
+  - name: fct_vessel_daily_activity
+    description: One row per vessel per day with position count, speed and distance travelled.
+    columns:
+      - name: mmsi
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vessel'), field: mmsi}
+      - name: event_date
+        data_tests: [not_null]

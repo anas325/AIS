@@ -1,0 +1,42 @@
+name: ais
+version: "0.1.0"
+config-version: 2
+profile: ais
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+# Build artefacts go to the container's state volume (see DBT_TARGET_PATH in docker-compose.yml).
+clean-targets: ["target"]
+
+vars:
+  # Geofence radius for ports whose harbor_size is not in the port_geofence_radius seed.
+  default_geofence_radius_km: 5
+  # A vessel absent from a port geofence for longer than this starts a new port call.
+  visit_gap_hours: 6
+  # Consecutive positions further apart than this are not used for distance travelled.
+  max_track_gap_minutes: 60
+  # Implied speeds above this (knots) are treated as position glitches, not movement.
+  max_plausible_speed_knots: 60
+
+models:
+  ais:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      # dbt-duckdb "external": each model is written as Parquet to s3://gold/<model>.parquet
+      +materialized: external
+      +format: parquet
+      # DuckDB cannot write two attached databases in one transaction, so run outside the model's.
+      +post-hook:
+        - sql: "{{ publish_to_postgres() }}"
+          transaction: false
+
+seeds:
+  ais:
+    +column_types:
+      radius_km: double
