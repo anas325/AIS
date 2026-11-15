@@ -23,6 +23,10 @@ Variables: `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT` (
 
 `jupyter/Dockerfile` builds the opt-in `jupyter` service (profile `notebooks`): `apache/spark:3.5.3` + PySpark 3.5.3 + Delta 3.2.1 + JupyterLab, acting as the driver for the compose Spark cluster (`SPARK_MASTER`, default `spark://spark-master:7077`) and reading MinIO over S3A. See `notebooks/doc.md`. Variables: `JUPYTER_PORT`, `JUPYTER_TOKEN`, `SPARK_MASTER`. The `.ivy2` directory is created in the image so the `jupyter-ivy` volume inherits `spark` ownership (without it Spark cannot cache packages).
 
+## Spark job service (`bronze-to-silver`)
+
+Opt-in one-shot service in `docker-compose.yml` (profile `jobs`) using `apache/spark:3.5.3`: it runs `spark-submit` in client mode against `spark://spark-master:7077` with `--packages` for Delta and hadoop-aws, mounts `./batch` read-only and shares the `jupyter-ivy` volume as the Ivy cache (`/ivy`). Driver ports are fixed (7001/7002), so it cannot run alongside a cluster-mode notebook. See `batch/doc.md`.
+
 ## Known gaps
 
 - `init.sql` only runs on a fresh `postgres-data` volume; schema changes need a migration or `docker compose down -v`.

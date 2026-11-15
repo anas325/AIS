@@ -223,6 +223,46 @@ services:
       minio-init:
         condition: service_completed_successfully
 
+  # ------------------------------------------------------------ Spark jobs
+  # One-shot batch job; the driver runs in this container and executes on the compose cluster.
+  #   docker compose --profile jobs run --rm bronze-to-silver [--only ais,ports,locodes,weather] [--full-refresh]
+  # The cluster images have no Delta/S3 jars, so --packages ships them from the driver
+  # (cached in the shared ivy volume). Driver ports are fixed: do not run this at the same time
+  # as a cluster-mode notebook, and the worker has only 2 cores.
+  bronze-to-silver:
+    profiles: ["jobs"]
+    image: apache/spark:3.5.3
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        exec /opt/spark/bin/spark-submit
+        --master spark://spark-master:7077
+        --packages io.delta:delta-spark_2.12:3.2.1,org.apache.hadoop:hadoop-aws:3.3.4
+        --conf spark.jars.ivy=/ivy
+        --conf spark.driver.host=$$(hostname -i)
+        --conf spark.driver.bindAddress=0.0.0.0
+        --conf spark.driver.port=7001
+        --conf spark.blockManager.port=7002
+        --conf spark.executor.memory=1g
+        --conf spark.cores.max=2
+        /opt/jobs/batch/spark_jobs/bronze_to_silver.py "$$@"
+      - --
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./batch:/opt/jobs/batch:ro
+      - jupyter-ivy:/ivy
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      spark-master:
+        condition: service_started
+      spark-worker:
+        condition: service_started
+
   # ------------------------------------------------------------ Notebooks
   # Opt-in:  docker compose --profile notebooks up -d jupyter
   # Spark runs in local mode inside this container (Delta + S3A to MinIO).
@@ -239,6 +279,8 @@ services:
       SPARK_MASTER: ${SPARK_MASTER:-spark://spark-master:7077}  # local[*] to run in-process
     volumes:
       - ./notebooks:/workspace/notebooks
+      - ./batch:/workspace/batch:ro   # silver transforms, for tests and notebooks
+      - ./tests:/workspace/tests:ro
       - jupyter-ivy:/home/spark/.ivy2  # cache downloaded Spark packages
     depends_on:
       - minio

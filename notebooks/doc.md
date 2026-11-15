@@ -49,3 +49,4 @@ docker compose --profile notebooks run --rm --no-deps jupyter \
 - The driver ports (7001/7002) are fixed, so two concurrent cluster-mode notebooks will collide.
 - Package jars are fetched from Maven Central at runtime, so the first run needs internet access.
 - No notebooks yet for silver/gold or the serving DB.
+- The Jupyter container also mounts `./batch` and `./tests` read-only, so `silver_transforms` can be imported in a notebook and the Spark unit tests run there (see `batch/doc.md`).
