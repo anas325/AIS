@@ -1,104 +1,58 @@
 {
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
-    ]
-  },
+  "uid": "ais-live",
+  "title": "AIS Live Maritime",
+  "tags": [
+    "ais",
+    "streaming"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
   "editable": true,
-  "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 2,
-  "links": [],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
   "panels": [
     {
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "serving-db"
-      },
-      "description": "Vessels with a valid position in the last 30 minutes.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 0,
-        "y": 0
-      },
       "id": 1,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(*) AS vessels FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'",
-          "refId": "A"
-        }
-      ],
+      "type": "stat",
       "title": "Active vessels (30 min)",
-      "type": "stat"
-    },
-    {
+      "description": "Vessels with a valid position in the last 30 minutes.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Active vessels with speed over ground above 0.5 kn.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS vessels FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
+          "unit": "short",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -108,63 +62,56 @@
               }
             ]
           },
-          "unit": "short"
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 4,
-        "y": 0
-      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
       "id": 2,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(*) AS moving FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND sog_knots > 0.5",
-          "refId": "A"
-        }
-      ],
+      "type": "stat",
       "title": "Moving vessels",
-      "type": "stat"
-    },
-    {
+      "description": "Active vessels with speed over ground above 0.5 kn.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Active vessels inside a port geofence.",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS moving FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND sog_knots > 0.5"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
+          "unit": "short",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -174,64 +121,56 @@
               }
             ]
           },
-          "unit": "short"
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 8,
-        "y": 0
-      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
       "id": 3,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT count(*) AS in_port FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND in_port",
-          "refId": "A"
-        }
-      ],
+      "type": "stat",
       "title": "Vessels in port",
-      "type": "stat"
-    },
-    {
+      "description": "Active vessels inside a port geofence.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Kafka messages processed per minute, averaged over 5 minutes.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS in_port FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND in_port"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0,
-          "mappings": [],
+          "unit": "short",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -241,23 +180,13 @@
               }
             ]
           },
-          "unit": "short"
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 12,
-        "y": 0
-      },
-      "id": 4,
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -265,42 +194,103 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT COALESCE(sum(input_rows), 0) / 5.0 AS per_min FROM serving.stream_metrics WHERE processed_at > now() - interval '5 minutes'",
-          "refId": "A"
-        }
-      ],
-      "title": "Messages / min",
-      "type": "stat"
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     },
     {
+      "id": 4,
+      "type": "stat",
+      "title": "Messages / min",
+      "description": "Kafka messages processed per minute, averaged over 5 minutes.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Rejected position reports / (valid + rejected). Rejects: invalid MMSI, position or time.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(sum(input_rows), 0) / 5.0 AS per_min FROM serving.stream_metrics WHERE processed_at > now() - interval '5 minutes'"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
           "color": {
             "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Reject rate (15 min)",
+      "description": "Rejected position reports / (valid + rejected). Rejects: invalid MMSI, position or time.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
           },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(sum(rejected_rows)::float / NULLIF(sum(valid_rows + rejected_rows), 0), 0) AS rate FROM serving.stream_metrics WHERE processed_at > now() - interval '15 minutes'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
           "decimals": 2,
-          "mappings": [],
-          "max": 1,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -318,23 +308,13 @@
               }
             ]
           },
-          "unit": "percentunit"
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 16,
-        "y": 0
-      },
-      "id": 5,
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -342,40 +322,43 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT COALESCE(sum(rejected_rows)::float / NULLIF(sum(valid_rows + rejected_rows), 0), 0) AS rate FROM serving.stream_metrics WHERE processed_at > now() - interval '15 minutes'",
-          "refId": "A"
-        }
-      ],
-      "title": "Reject rate (15 min)",
-      "type": "stat"
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     },
     {
+      "id": 6,
+      "type": "stat",
+      "title": "Pipeline lag",
+      "description": "Newest event time in the latest batch vs. when it was written to Postgres. A flat 'No data' means the stream is not running.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Newest event time in the latest batch vs. when it was written to Postgres. A flat 'No data' means the stream is not running.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT lag_seconds FROM serving.stream_metrics ORDER BY processed_at DESC LIMIT 1"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
+          "unit": "s",
           "decimals": 0,
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -393,23 +376,13 @@
               }
             ]
           },
-          "unit": "s"
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 20,
-        "y": 0
-      },
-      "id": 6,
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -417,32 +390,38 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT lag_seconds FROM serving.stream_metrics ORDER BY processed_at DESC LIMIT 1",
-          "refId": "A"
-        }
-      ],
-      "title": "Pipeline lag",
-      "type": "stat"
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     },
     {
+      "id": 7,
+      "type": "geomap",
+      "title": "Vessel density (0.1 degree cells, last 30 min)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT round(avg(lat)::numeric, 5)::float AS latitude, round(avg(lon)::numeric, 5)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\nGROUP BY floor(lat * 10), floor(lon * 10) ORDER BY vessels DESC LIMIT 100000"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -454,216 +433,132 @@
               "tooltip": false,
               "viz": false
             }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
           }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 16,
-        "w": 16,
-        "x": 0,
-        "y": 4
-      },
-      "id": 7,
       "options": {
-        "basemap": {
-          "name": "Basemap",
-          "type": "default"
+        "view": {
+          "id": "zero",
+          "lat": 30,
+          "lon": 10,
+          "zoom": 2,
+          "allLayers": true
         },
         "controls": {
+          "showZoom": true,
           "mouseWheelZoom": true,
-          "showAttribution": true,
-          "showDebug": false,
-          "showMeasure": false,
-          "showScale": false,
-          "showZoom": true
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Basemap",
+          "config": {}
+        },
+        "tooltip": {
+          "mode": "details"
         },
         "layers": [
           {
-            "name": "Layer 4",
-            "opacity": 0.4,
-            "tooltip": true,
-            "type": "osm-standard"
-          },
-          {
+            "type": "markers",
+            "name": "Vessels",
             "config": {
               "showLegend": false,
               "style": {
+                "size": {
+                  "field": "vessels",
+                  "fixed": 4,
+                  "min": 3,
+                  "max": 14
+                },
                 "color": {
                   "field": "vessels",
                   "fixed": "#00b4d8"
                 },
                 "opacity": 0.8,
-                "size": {
-                  "field": "vessels",
-                  "fixed": 4,
-                  "max": 14,
-                  "min": 3
-                },
                 "symbol": {
-                  "fixed": "img/icons/marker/circle.svg",
-                  "mode": "fixed"
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/triangle.svg"
                 }
               }
             },
             "location": {
+              "mode": "coords",
               "latitude": "latitude",
-              "longitude": "longitude",
-              "mode": "coords"
+              "longitude": "longitude"
             },
-            "name": "Vessels",
-            "tooltip": true,
-            "type": "markers"
+            "tooltip": true
           }
-        ],
-        "tooltip": {
-          "mode": "details"
-        },
-        "view": {
-          "allLayers": true,
-          "id": "zero",
-          "lat": 30,
-          "lon": 10,
-          "zoom": 2
-        }
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT round(avg(lat)::numeric, 3)::float AS latitude, round(avg(lon)::numeric, 3)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\nGROUP BY floor(lat * 2), floor(lon * 2) ORDER BY vessels DESC LIMIT 4000",
-          "refId": "A"
-        }
-      ],
-      "title": "Vessel density (0.5 degree cells, last 30 min)",
-      "type": "geomap"
+        ]
+      }
     },
     {
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "serving-db"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 4
-      },
       "id": 8,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT port_name AS port, count(*) AS vessels, round(avg(sog_knots)::numeric, 1) AS avg_speed_kn FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND in_port GROUP BY port_name ORDER BY vessels DESC LIMIT 15",
-          "refId": "A"
-        }
-      ],
+      "type": "table",
       "title": "Busiest ports (vessels inside geofence)",
-      "type": "table"
-    },
-    {
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT port_name AS port, count(*) AS vessels, round(avg(sog_knots)::numeric, 1) AS avg_speed_kn FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND in_port GROUP BY port_name ORDER BY vessels DESC LIMIT 15"
+        }
+      ],
       "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            }
-          },
-          "mappings": []
-        },
+        "defaults": {},
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 12
-      },
-      "id": 9,
       "options": {
-        "displayLabels": [],
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "values": [
-            "value"
-          ]
-        },
-        "pieType": "donut",
+        "showHeader": true
+      }
+    },
+    {
+      "id": 9,
+      "type": "piechart",
+      "title": "Navigational status",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CASE nav_status WHEN 0 THEN 'Under way (engine)' WHEN 1 THEN 'At anchor' WHEN 2 THEN 'Not under command'\n WHEN 3 THEN 'Restricted manoeuvrability' WHEN 4 THEN 'Constrained by draught' WHEN 5 THEN 'Moored'\n WHEN 6 THEN 'Aground' WHEN 7 THEN 'Fishing' WHEN 8 THEN 'Under way (sailing)' WHEN 11 THEN 'Towing astern'\n WHEN 12 THEN 'Pushing / towing alongside' WHEN 14 THEN 'AIS-SART / MOB / EPIRB' ELSE 'Unknown' END AS status, count(*) AS vessels FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -671,698 +566,371 @@
           "fields": "/^vessels$/",
           "values": true
         },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT CASE nav_status WHEN 0 THEN 'Under way (engine)' WHEN 1 THEN 'At anchor' WHEN 2 THEN 'Not under command'\n WHEN 3 THEN 'Restricted manoeuvrability' WHEN 4 THEN 'Constrained by draught' WHEN 5 THEN 'Moored'\n WHEN 6 THEN 'Aground' WHEN 7 THEN 'Fishing' WHEN 8 THEN 'Under way (sailing)' WHEN 11 THEN 'Towing astern'\n WHEN 12 THEN 'Pushing / towing alongside' WHEN 14 THEN 'AIS-SART / MOB / EPIRB' ELSE 'Unknown' END AS status, count(*) AS vessels FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' GROUP BY 1 ORDER BY 2 DESC",
-          "refId": "A"
-        }
-      ],
-      "title": "Navigational status",
-      "type": "piechart"
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value"
+          ]
+        },
+        "displayLabels": []
+      }
     },
     {
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "serving-db"
-      },
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "bars",
-            "fillOpacity": 25,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 20
-      },
       "id": 10,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT date_trunc('minute', processed_at) AS time,\n  sum(valid_rows) AS \"valid positions\", sum(rejected_rows) AS rejected, sum(skipped_rows) AS \"skipped (other types)\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
-          "refId": "A"
-        }
-      ],
+      "type": "timeseries",
       "title": "Throughput (messages per minute)",
-      "type": "timeseries"
-    },
-    {
+      "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Event time (from the AIS message) to Postgres write. Grows when the stream cannot keep up.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 20
-      },
-      "id": 11,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving-db"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT date_trunc('minute', processed_at) AS time, max(lag_seconds) AS \"max lag\", avg(lag_seconds) AS \"avg lag\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
-          "refId": "A"
-        }
-      ],
-      "title": "End-to-end lag",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "serving-db"
-      },
-      "description": "Should stay well under the trigger interval (STREAM_TRIGGER_SECONDS, default 10 s).",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ms"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 28
+        "y": 20,
+        "w": 12,
+        "h": 8
       },
-      "id": 12,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
+          "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "serving-db"
           },
-          "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT date_trunc('minute', processed_at) AS time, max(duration_ms) AS \"max\", avg(duration_ms) AS \"avg\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1",
-          "refId": "A"
+          "editorMode": "code",
+          "rawSql": "SELECT date_trunc('minute', processed_at) AS time,\n  sum(valid_rows) AS \"valid positions\", sum(rejected_rows) AS rejected, sum(skipped_rows) AS \"skipped (other types)\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1"
         }
       ],
-      "title": "Batch duration",
-      "type": "timeseries"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 25,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
+      "id": 11,
+      "type": "timeseries",
+      "title": "End-to-end lag",
+      "description": "Event time (from the AIS message) to Postgres write. Grows when the stream cannot keep up.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
       },
-      "description": "Distinct vessels reporting per minute, from the rolling position history.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 28
+        "y": 20,
+        "w": 12,
+        "h": 8
       },
-      "id": 13,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
+          "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "serving-db"
           },
-          "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT date_trunc('minute', event_ts) AS time, count(DISTINCT mmsi) AS vessels\nFROM serving.position_history WHERE $__timeFilter(event_ts) GROUP BY 1 ORDER BY 1",
-          "refId": "A"
+          "editorMode": "code",
+          "rawSql": "SELECT date_trunc('minute', processed_at) AS time, max(lag_seconds) AS \"max lag\", avg(lag_seconds) AS \"avg lag\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1"
         }
       ],
-      "title": "Active vessels over time",
-      "type": "timeseries"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Batch duration",
+      "description": "Should stay well under the trigger interval (STREAM_TRIGGER_SECONDS, default 10 s).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT date_trunc('minute', processed_at) AS time, max(duration_ms) AS \"max\", avg(duration_ms) AS \"avg\"\nFROM serving.stream_metrics WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Active vessels over time",
+      "description": "Distinct vessels reporting per minute, from the rolling position history.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving-db"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT date_trunc('minute', event_ts) AS time, count(DISTINCT mmsi) AS vessels\nFROM serving.position_history WHERE $__timeFilter(event_ts) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Kafka: ais.raw ingest rate (msgs/s)",
+      "description": "Producer write rate, from kafka-exporter.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Producer write rate, from kafka-exporter.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "ops"
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 36
+        "y": 36,
+        "w": 12,
+        "h": 8
       },
-      "id": 14,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
+          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "sum(rate(kafka_topic_partition_current_offset{topic=\"ais.raw\"}[1m]))",
-          "legendFormat": "ais.raw",
-          "refId": "A"
+          "legendFormat": "ais.raw"
         }
       ],
-      "title": "Kafka: ais.raw ingest rate (msgs/s)",
-      "type": "timeseries"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Kafka: consumer lag by group",
+      "description": "Committed-offset lag. The Spark stream tracks its own offsets in its checkpoint, so it does not appear here; see 'End-to-end lag'.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Committed-offset lag. The Spark stream tracks its own offsets in its checkpoint, so it does not appear here; see 'End-to-end lag'.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 36
+        "y": 36,
+        "w": 12,
+        "h": 8
       },
-      "id": 15,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.4.0",
       "targets": [
         {
+          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "sum by (consumergroup) (kafka_consumergroup_lag{topic=\"ais.raw\"})",
-          "legendFormat": "{{consumergroup}}",
-          "refId": "A"
+          "legendFormat": "{{consumergroup}}"
         }
       ],
-      "title": "Kafka: consumer lag by group",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "serving-db"
-      },
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
           }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 44
-      },
-      "id": 16,
       "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
         },
-        "showHeader": true
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Fastest vessels right now",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving-db"
       },
-      "pluginVersion": "11.4.0",
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 8
+      },
       "targets": [
         {
+          "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "serving-db"
           },
-          "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT mmsi, ship_name, round(sog_knots::numeric, 1) AS speed_kn, cog_deg AS course, CASE nav_status WHEN 0 THEN 'Under way (engine)' WHEN 1 THEN 'At anchor' WHEN 2 THEN 'Not under command'\n WHEN 3 THEN 'Restricted manoeuvrability' WHEN 4 THEN 'Constrained by draught' WHEN 5 THEN 'Moored'\n WHEN 6 THEN 'Aground' WHEN 7 THEN 'Fishing' WHEN 8 THEN 'Under way (sailing)' WHEN 11 THEN 'Towing astern'\n WHEN 12 THEN 'Pushing / towing alongside' WHEN 14 THEN 'AIS-SART / MOB / EPIRB' ELSE 'Unknown' END AS status, round(lat::numeric, 3) AS lat, round(lon::numeric, 3) AS lon, event_ts AS last_seen FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND sog_knots IS NOT NULL ORDER BY sog_knots DESC LIMIT 20",
-          "refId": "A"
+          "editorMode": "code",
+          "rawSql": "SELECT mmsi, ship_name, round(sog_knots::numeric, 1) AS speed_kn, cog_deg AS course, CASE nav_status WHEN 0 THEN 'Under way (engine)' WHEN 1 THEN 'At anchor' WHEN 2 THEN 'Not under command'\n WHEN 3 THEN 'Restricted manoeuvrability' WHEN 4 THEN 'Constrained by draught' WHEN 5 THEN 'Moored'\n WHEN 6 THEN 'Aground' WHEN 7 THEN 'Fishing' WHEN 8 THEN 'Under way (sailing)' WHEN 11 THEN 'Towing astern'\n WHEN 12 THEN 'Pushing / towing alongside' WHEN 14 THEN 'AIS-SART / MOB / EPIRB' ELSE 'Unknown' END AS status, round(lat::numeric, 3) AS lat, round(lon::numeric, 3) AS lon, event_ts AS last_seen FROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes' AND sog_knots IS NOT NULL ORDER BY sog_knots DESC LIMIT 20"
         }
       ],
-      "title": "Fastest vessels right now",
-      "type": "table"
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
     }
-  ],
-  "preload": false,
-  "refresh": "30s",
-  "schemaVersion": 40,
-  "tags": [
-    "ais",
-    "streaming"
-  ],
-  "templating": {
-    "list": []
-  },
-  "time": {
-    "from": "now-1h",
-    "to": "now"
-  },
-  "timepicker": {},
-  "timezone": "utc",
-  "title": "AIS Live Maritime",
-  "uid": "ais-live",
-  "version": 2,
-  "weekStart": ""
+  ]
 }
