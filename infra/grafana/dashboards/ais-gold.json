@@ -1,0 +1,949 @@
+{
+  "uid": "ais-gold",
+  "title": "AIS Maritime Analytics (Gold)",
+  "tags": [
+    "ais",
+    "gold",
+    "batch"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 0,
+  "refresh": "",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "description": "Built from the dbt gold marts (Postgres schema analytics). Batch snapshot: refresh by re-running dbt, not by time range.",
+  "templating": {
+    "list": [
+      {
+        "name": "port",
+        "label": "Port",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "gold-db"
+        },
+        "query": "SELECT port_name AS __text, port_id AS __value FROM analytics.dim_port WHERE port_id IN (SELECT port_id FROM analytics.fct_port_daily_traffic) ORDER BY 1",
+        "definition": "SELECT port_name AS __text, port_id AS __value FROM analytics.dim_port WHERE port_id IN (SELECT port_id FROM analytics.fct_port_daily_traffic) ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "hide": 0,
+        "options": []
+      },
+      {
+        "name": "category",
+        "label": "Ship category",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "gold-db"
+        },
+        "query": "SELECT DISTINCT COALESCE(ship_category, 'Unknown') FROM analytics.dim_vessel ORDER BY 1",
+        "definition": "SELECT DISTINCT COALESCE(ship_category, 'Unknown') FROM analytics.dim_vessel ORDER BY 1",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "hide": 0,
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Vessels tracked",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT mmsi) AS vessels FROM analytics.fct_vessel_daily_activity"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Positions",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS positions FROM analytics.fct_vessel_positions"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Distance travelled",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT round(sum(distance_nm)::numeric, 0)::float AS nm FROM analytics.fct_vessel_daily_activity"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          },
+          "unit": "suffix: nm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Sum of great-circle legs between consecutive positions; legs across gaps over 60 min or implying more than 60 kn are skipped."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Port calls",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS calls FROM analytics.fct_port_calls"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Ports with traffic",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT port_id) AS ports FROM analytics.fct_port_daily_traffic"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Avg dwell (departed calls)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT round(avg(dwell_hours)::numeric, 2)::float AS hours FROM analytics.fct_port_calls WHERE NOT is_open"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          },
+          "unit": "h"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Time between first and last position in the geofence. Sparse AIS makes this a lower bound."
+    },
+    {
+      "id": 7,
+      "type": "geomap",
+      "title": "Position density (0.1 degree cells)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT round(avg(p.lat)::numeric, 5)::float AS latitude, round(avg(p.lon)::numeric, 5)::float AS longitude,\n       count(*) AS positions, count(DISTINCT p.mmsi) AS vessels\nFROM analytics.fct_vessel_positions p\nLEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY floor(p.lat * 10), floor(p.lon * 10)\nLIMIT 100000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "zero",
+          "lat": 30,
+          "lon": 10,
+          "zoom": 2,
+          "allLayers": true
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "osm-standard",
+          "name": "Basemap",
+          "config": {}
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Positions",
+            "tooltip": true,
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "field": "positions",
+                  "fixed": 4,
+                  "min": 3,
+                  "max": 14
+                },
+                "color": {
+                  "field": "positions",
+                  "fixed": "#00b4d8"
+                },
+                "opacity": 0.8,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "piechart",
+      "title": "Fleet by ship category",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT COALESCE(ship_category, 'Unknown') AS category, count(*) AS vessels\nFROM analytics.dim_vessel v WHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "name"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        }
+      },
+      "description": "'Unknown' = vessels seen in positions but with no static message (yet)."
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Navigational status (share of positions)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT COALESCE(p.nav_status_desc, 'Not reported') AS status, count(*) AS positions\nFROM analytics.fct_vessel_positions p LEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category) GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "status",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.8,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Busiest ports: vessels present",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT p.port_name || ', ' || COALESCE(p.country_name, '') AS port, sum(t.vessels_present) AS vessels\nFROM analytics.fct_port_daily_traffic t JOIN analytics.dim_port p USING (port_id)\nWHERE t.port_id IN (${port:csv})\nGROUP BY 1 ORDER BY 2 DESC LIMIT 15"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "port",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.8,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      },
+      "description": "Distinct vessels inside the port geofence, summed over days."
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Arrivals and departures by port",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT p.port_name AS port, sum(t.arrivals) AS arrivals, sum(t.departures) AS departures\nFROM analytics.fct_port_daily_traffic t JOIN analytics.dim_port p USING (port_id)\nWHERE t.port_id IN (${port:csv})\nGROUP BY 1 ORDER BY sum(t.arrivals) DESC LIMIT 15"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "port",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.8,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      },
+      "description": "A call counts as a departure only once the vessel has not been seen in the geofence for 6 hours."
+    },
+    {
+      "id": 12,
+      "type": "scatter",
+      "title": "Traffic vs wave height (one point per port-day)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT p.port_name AS port, t.avg_wave_height_m AS wave_height_m, t.vessels_present AS vessels\nFROM analytics.fct_port_daily_traffic t JOIN analytics.dim_port p USING (port_id)\nWHERE t.port_id IN (${port:csv}) AND t.avg_wave_height_m IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00b4d8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "seriesMapping": "manual",
+        "series": [
+          {
+            "name": "Port-days",
+            "x": "wave_height_m",
+            "y": "vessels",
+            "pointSize": {
+              "fixed": 7
+            }
+          }
+        ],
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "description": "Ports with no marine forecast (inland/river) are omitted."
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Average dwell by ship category (hours)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT COALESCE(v.ship_category, 'Unknown') AS category, round(avg(c.dwell_hours)::numeric, 2)::float AS avg_dwell_h,\n       count(*) AS calls\nFROM analytics.fct_port_calls c LEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE NOT c.is_open AND COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "unit": "h"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "category",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.8,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Port scorecard",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT p.port_name AS port, p.country_name AS country, p.harbor_size AS size,\n       sum(t.vessels_present) AS vessels, sum(t.arrivals) AS arrivals, sum(t.departures) AS departures,\n       round(avg(t.avg_dwell_hours)::numeric, 2)::float AS avg_dwell_h,\n       round(max(t.max_wave_height_m)::numeric, 2)::float AS max_wave_m,\n       p.channel_depth_m AS channel_depth_m, p.has_container_facility AS container, p.has_oil_terminal AS oil, p.has_lng_terminal AS lng\nFROM analytics.fct_port_daily_traffic t JOIN analytics.dim_port p USING (port_id)\nWHERE t.port_id IN (${port:csv})\nGROUP BY p.port_id, p.port_name, p.country_name, p.harbor_size, p.channel_depth_m,\n         p.has_container_facility, p.has_oil_terminal, p.has_lng_terminal\nORDER BY vessels DESC LIMIT 200"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Longest port calls",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT p.port_name AS port, COALESCE(v.vessel_name, c.mmsi::text) AS vessel, COALESCE(v.ship_category, 'Unknown') AS category,\n       c.arrival_ts AS arrival, round(c.dwell_hours::numeric, 2)::float AS dwell_h, c.position_count AS positions, c.is_open AS still_in_port\nFROM analytics.fct_port_calls c\nJOIN analytics.dim_port p USING (port_id) LEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE c.port_id IN (${port:csv}) AND COALESCE(v.ship_category, 'Unknown') IN ($category)\nORDER BY c.dwell_hours DESC LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "description": "Open calls have a provisional dwell time."
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Most active vessels",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "gold-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "gold-db"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "\nSELECT COALESCE(v.vessel_name, a.mmsi::text) AS vessel, COALESCE(v.ship_category, 'Unknown') AS category,\n       v.length_m AS length_m, sum(a.position_count) AS positions,\n       round(sum(a.distance_nm)::numeric, 1)::float AS distance_nm,\n       round(max(a.max_sog_knots)::numeric, 1)::float AS max_speed_kn\nFROM analytics.fct_vessel_daily_activity a LEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY a.mmsi, v.vessel_name, v.ship_category, v.length_m\nORDER BY distance_nm DESC LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

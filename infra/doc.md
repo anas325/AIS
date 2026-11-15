@@ -10,9 +10,9 @@ Configuration for the supporting services defined in the root `docker-compose.ym
 | `postgres/init.sql` | Runs once on first start: creates the `airflow` database and the `serving` and `analytics` schemas in `ais` | Implemented |
 | `pgadmin/servers.json` | Pre-registers the "AIS Postgres" server in pgAdmin (host `postgres`, db `ais`, user `ais`) | Implemented |
 | `prometheus/prometheus.yml` | Scrapes Prometheus itself and `kafka-exporter:9308` | Implemented, minimal |
-| `grafana/provisioning/` | Data sources (Prometheus, Postgres serving DB) and dashboard provider | Implemented |
+| `grafana/provisioning/` | Data sources (Prometheus, Postgres serving DB, Postgres gold DB) and dashboard provider | Implemented |
 | `postgres/serving.sql` | Serving tables for the streaming job (`vessel_latest`, `position_history`, `stream_metrics`, staging); idempotent, also run by the job on start | Implemented |
-| `grafana/dashboards/` | Dashboard JSON committed to git | `ais-live.json` ("AIS Live Maritime": map, KPIs, throughput, lag, ports, Kafka); datasource UIDs `serving-db` and `prometheus` are pinned in provisioning |
+| `grafana/dashboards/` | Dashboard JSON committed to git | `ais-live.json` ("AIS Live Maritime": map, KPIs, throughput, lag, ports, Kafka); datasource UIDs `serving-db` and `prometheus` are pinned in provisioning. `ais-gold.json` ("AIS Maritime Analytics (Gold)"): batch dashboard over the dbt gold marts in Postgres `analytics` via datasource `gold-db`. It has 6 KPIs, a position-density map, fleet mix, navigational status, busiest ports, arrivals/departures, traffic vs wave height, dwell by category, a port scorecard and tables of longest calls and most active vessels, with Port and Ship category filters. It is a snapshot of the last dbt run, not time-filtered, and its panel SQL was checked against live data (rendering not checked visually). Panels needing completed port calls (dwell by category, average dwell) are empty until vessels have left a geofence. |
 
 ## Postgres client (pgAdmin)
 

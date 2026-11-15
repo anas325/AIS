@@ -8,6 +8,19 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
 
+  # Gold marts copied into Postgres by dbt (schema analytics); see dbt/doc.md.
+  - name: Gold DB
+    uid: gold-db
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: ${POSTGRES_USER}
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      database: ais
+      sslmode: disable
+
   - name: Serving DB
     uid: serving-db
     type: postgres
