@@ -11,7 +11,8 @@ Configuration for the supporting services defined in the root `docker-compose.ym
 | `pgadmin/servers.json` | Pre-registers the "AIS Postgres" server in pgAdmin (host `postgres`, db `ais`, user `ais`) | Implemented |
 | `prometheus/prometheus.yml` | Scrapes Prometheus itself and `kafka-exporter:9308` | Implemented, minimal |
 | `grafana/provisioning/` | Data sources (Prometheus, Postgres serving DB) and dashboard provider | Implemented |
-| `grafana/dashboards/` | Dashboard JSON committed to git | Empty |
+| `postgres/serving.sql` | Serving tables for the streaming job (`vessel_latest`, `position_history`, `stream_metrics`, staging); idempotent, also run by the job on start | Implemented |
+| `grafana/dashboards/` | Dashboard JSON committed to git | `ais-live.json` ("AIS Live Maritime": map, KPIs, throughput, lag, ports, Kafka); datasource UIDs `serving-db` and `prometheus` are pinned in provisioning |
 
 ## Postgres client (pgAdmin)
 
@@ -30,5 +31,5 @@ Opt-in one-shot service in `docker-compose.yml` (profile `jobs`) using `apache/s
 ## Known gaps
 
 - `init.sql` only runs on a fresh `postgres-data` volume; schema changes need a migration or `docker compose down -v`.
-- Serving-layer tables are not defined yet.
+- The Spark worker is sized 4 cores / 4g for the streaming job plus batch job; the Docker VM needs the memory.
 - The Postgres username in `servers.json` is hardcoded to `ais`.

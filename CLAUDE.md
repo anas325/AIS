@@ -32,7 +32,7 @@ Not everything above exists yet; the target tree is the plan. Implemented so far
 
 ## Module documentation
 
-Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`, `notebooks/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`, `batch/doc.md`, `infra/doc.md`, `notebooks/doc.md`.
+Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`, `notebooks/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`, `batch/doc.md`, `streaming/doc.md`, `infra/doc.md`, `notebooks/doc.md`.
 
 ## Commands
 
@@ -42,6 +42,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 - Run batch loaders: `uv run python ingestion/batch/ports.py` then `uv run python ingestion/batch/weather.py`
 - Notebooks: `docker compose --profile notebooks up -d jupyter`, then http://localhost:8888 (token `JUPYTER_TOKEN`, default `ais-dev`). Commit notebooks without outputs.
 - Silver job: `docker compose --profile jobs run --rm bronze-to-silver [--only ais,ports,locodes,weather] [--full-refresh]` (runs on the Spark cluster; do not run while a cluster-mode notebook is open)
+- Streaming job (Kafka -> Postgres serving, feeds the Grafana "AIS Live Maritime" dashboard): `docker compose --profile streaming up -d spark-stream` (see `streaming/doc.md`)
 - Unit tests: `uv run pytest tests/unit` (Spark tests skip on the host; run them with `docker compose --profile notebooks run --rm --no-deps jupyter python3 -m pytest /workspace/tests/unit/test_silver_transforms.py -q`)
 - Stack: `cp .env.example .env`, fill in secrets, then `docker compose up -d`
 - Planned Makefile targets: `make up / down / test / lint`; lint with ruff, test with pytest

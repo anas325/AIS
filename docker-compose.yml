@@ -126,6 +126,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./infra/postgres/serving.sql:/docker-entrypoint-initdb.d/serving.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ais"]
       interval: 5s
@@ -161,8 +162,8 @@ services:
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
     environment:
       SPARK_NO_DAEMONIZE: "true"
-      SPARK_WORKER_CORES: 2
-      SPARK_WORKER_MEMORY: 2g
+      SPARK_WORKER_CORES: 4  # streaming job (1) + bronze-to-silver (2) + headroom
+      SPARK_WORKER_MEMORY: 4g
     depends_on:
       - spark-master
     ports:
@@ -263,6 +264,60 @@ services:
       spark-worker:
         condition: service_started
 
+  # Long-running Structured Streaming job: Kafka ais.raw -> clean + geofence -> Postgres `serving`.
+  #   docker compose --profile streaming up -d spark-stream
+  # Driver ports differ from bronze-to-silver (7001/7002) so both can run at once. Uses 1 core.
+  spark-stream:
+    profiles: ["streaming"]
+    image: apache/spark:3.5.3
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        exec /opt/spark/bin/spark-submit
+        --master spark://spark-master:7077
+        --packages io.delta:delta-spark_2.12:3.2.1,org.apache.hadoop:hadoop-aws:3.3.4,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.4
+        --conf spark.jars.ivy=/ivy
+        --conf spark.driver.host=$$(hostname -i)
+        --conf spark.driver.bindAddress=0.0.0.0
+        --conf spark.driver.port=7011
+        --conf spark.blockManager.port=7012
+        --conf spark.ui.port=4041
+        --conf spark.executor.memory=1g
+        --conf spark.cores.max=1
+        --conf spark.driver.extraJavaOptions=-Duser.timezone=UTC
+        --conf spark.executor.extraJavaOptions=-Duser.timezone=UTC
+        /opt/jobs/streaming/spark_stream/job.py
+    ports:
+      - "4041:4041"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      S3_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      STREAM_STARTING_OFFSETS: ${STREAM_STARTING_OFFSETS:-latest}
+      STREAM_CHECKPOINT: ${STREAM_CHECKPOINT:-s3a://silver/_checkpoints/serving_stream}
+      GEOFENCE_RADIUS_KM: ${GEOFENCE_RADIUS_KM:-5}
+    volumes:
+      - ./streaming:/opt/jobs/streaming:ro
+      - ./batch:/opt/jobs/batch:ro
+      - ./infra/postgres/serving.sql:/opt/jobs/serving.sql:ro
+      - jupyter-ivy:/ivy
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      spark-master:
+        condition: service_started
+      spark-worker:
+        condition: service_started
+
   # ------------------------------------------------------------ Notebooks
   # Opt-in:  docker compose --profile notebooks up -d jupyter
   # Spark runs in local mode inside this container (Delta + S3A to MinIO).
@@ -279,6 +334,7 @@ services:
     volumes:
       - ./notebooks:/workspace/notebooks
       - ./batch:/workspace/batch:ro   # silver transforms, for tests and notebooks
+      - ./streaming:/workspace/streaming:ro
       - ./tests:/workspace/tests:ro
       - jupyter-ivy:/home/spark/.ivy2  # cache downloaded Spark packages
     depends_on:
