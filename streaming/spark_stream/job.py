@@ -22,7 +22,9 @@ Config (env vars):
     STREAM_CHECKPOINT              default s3a://silver/_checkpoints/serving_stream
     PORTS_TABLE                    default s3a://silver/ports (silver ports; geofence is skipped if absent)
     GEOFENCE_RADIUS_KM             default 5
-    HISTORY_RETENTION_HOURS        default 24
+    HISTORY_RETENTION_HOURS        default 24 (position_history)
+    VESSEL_LATEST_RETENTION_DAYS   default 7 (vessels not heard from for this long are purged)
+    METRICS_RETENTION_DAYS         default 7 (stream_metrics)
     POSTGRES_HOST/PORT/DB          default postgres / 5432 / ais
     POSTGRES_USER, POSTGRES_PASSWORD   required
     SERVING_SQL                    default /opt/jobs/serving.sql
@@ -58,7 +60,9 @@ class Config:
         self.ports_table = env.get("PORTS_TABLE", "s3a://silver/ports")
         self.radius_km = float(env.get("GEOFENCE_RADIUS_KM", "5"))
         self.retention_hours = int(env.get("HISTORY_RETENTION_HOURS", "24"))
-        self.serving_sql = env.get("SERVING_SQL", "/opt/jobs/serving.sql")
+        self.vessel_retention_days = int(env.get("VESSEL_LATEST_RETENTION_DAYS", "7"))
+        self.metrics_retention_days = int(env.get("METRICS_RETENTION_DAYS", "7"))
+        self.serving_sql =env.get("SERVING_SQL", "/opt/jobs/serving.sql")
         self.pg_user = env["POSTGRES_USER"]
         self.pg_password = env["POSTGRES_PASSWORD"]
         self.jdbc_url = "jdbc:postgresql://{}:{}/{}".format(
@@ -135,9 +139,13 @@ INSERT INTO serving.position_history
 SELECT mmsi, event_ts AT TIME ZONE 'UTC', lat, lon, sog_knots, cog_deg, heading_deg, nav_status
 FROM serving.stg_position_history
 ON CONFLICT (mmsi, event_ts) DO NOTHING;
+"""
 
-DELETE FROM serving.position_history WHERE event_ts < now() - interval '{retention} hours';
-DELETE FROM serving.stream_metrics WHERE processed_at < now() - interval '7 days';
+# Runs after every non-empty batch (also when it had no valid positions).
+CLEANUP_SQL = """
+DELETE FROM serving.position_history WHERE event_ts < now() - interval '{history_hours} hours';
+DELETE FROM serving.vessel_latest WHERE event_ts < now() - interval '{vessel_days} days';
+DELETE FROM serving.stream_metrics WHERE processed_at < now() - interval '{metrics_days} days';
 """
 
 METRICS_SQL = """
@@ -184,7 +192,16 @@ def make_batch_processor(spark: SparkSession, cfg: Config):
                 run_sql(spark, cfg, "TRUNCATE serving.stg_vessel_latest, serving.stg_position_history")
                 jdbc_append(tx.vessel_latest_rows(latest), cfg, "serving.stg_vessel_latest")
                 jdbc_append(tx.position_history_rows(valid), cfg, "serving.stg_position_history")
-                run_sql(spark, cfg, UPSERT_SQL.format(retention=cfg.retention_hours))
+                run_sql(spark, cfg, UPSERT_SQL)
+            run_sql(
+                spark,
+                cfg,
+                CLEANUP_SQL.format(
+                    history_hours=cfg.retention_hours,
+                    vessel_days=cfg.vessel_retention_days,
+                    metrics_days=cfg.metrics_retention_days,
+                ),
+            )
 
             max_ts_sql = "'{} +00'::timestamptz".format(max_ts) if max_ts else "NULL::timestamptz"
             run_sql(

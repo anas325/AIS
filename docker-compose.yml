@@ -301,6 +301,9 @@ services:
       STREAM_STARTING_OFFSETS: ${STREAM_STARTING_OFFSETS:-latest}
       STREAM_CHECKPOINT: ${STREAM_CHECKPOINT:-s3a://silver/_checkpoints/serving_stream}
       GEOFENCE_RADIUS_KM: ${GEOFENCE_RADIUS_KM:-5}
+      HISTORY_RETENTION_HOURS: ${HISTORY_RETENTION_HOURS:-24}
+      VESSEL_LATEST_RETENTION_DAYS: ${VESSEL_LATEST_RETENTION_DAYS:-7}
+      METRICS_RETENTION_DAYS: ${METRICS_RETENTION_DAYS:-7}
     volumes:
       - ./streaming:/opt/jobs/streaming:ro
       - ./batch:/opt/jobs/batch:ro

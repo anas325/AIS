@@ -25,9 +25,22 @@ Serving tables: `vessel_latest` (1 row per vessel), `position_history` (rolling 
 
 Counts: `rejected_rows` = position reports failing validation (invalid MMSI/position/time). `skipped_rows` = other message types and unparseable JSON. Bronze keeps everything raw.
 
+## Data retention (serving DB)
+
+The serving DB is disposable: it can be rebuilt by replaying Kafka or silver, and it is not backed up. Cleanup runs after every non-empty batch, so it also runs on batches with no valid positions.
+
+| Table | Kept for | Setting |
+| --- | --- | --- |
+| `vessel_latest` | 7 days since the vessel's last position (one row per MMSI) | `VESSEL_LATEST_RETENTION_DAYS` |
+| `position_history` | 24 hours, rolling | `HISTORY_RETENTION_HOURS` |
+| `stream_metrics` | 7 days | `METRICS_RETENTION_DAYS` |
+| `stg_*` staging | one batch (truncated each batch) | none |
+
+Cleanup pauses if the stream receives no messages at all. Other layers: Kafka `ais.raw` 24 h and `ais.dlq` 7 days (set in `kafka-init`); bronze and silver on MinIO have no expiry.
+
 ## Configuration
 
-Env vars (see the `job.py` docstring for all): `STREAM_STARTING_OFFSETS` (default `latest`; only applies to an empty checkpoint), `STREAM_CHECKPOINT` (default `s3a://silver/_checkpoints/serving_stream`), `STREAM_MAX_OFFSETS_PER_TRIGGER`, `STREAM_TRIGGER_SECONDS`, `GEOFENCE_RADIUS_KM` (5), `HISTORY_RETENTION_HOURS` (24).
+Env vars (see the `job.py` docstring for all): `STREAM_STARTING_OFFSETS` (default `latest`; only applies to an empty checkpoint), `STREAM_CHECKPOINT` (default `s3a://silver/_checkpoints/serving_stream`), `STREAM_MAX_OFFSETS_PER_TRIGGER`, `STREAM_TRIGGER_SECONDS`, `GEOFENCE_RADIUS_KM` (5), plus the retention settings above.
 
 ## Run
 
