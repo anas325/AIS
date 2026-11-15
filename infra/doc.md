@@ -21,7 +21,7 @@ Variables: `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`, `PGADMIN_PORT` (
 
 ## Jupyter (notebooks)
 
-`jupyter/Dockerfile` builds the opt-in `jupyter` service (profile `notebooks`): `apache/spark:3.5.3` + PySpark 3.5.3 + Delta 3.2.1 + JupyterLab, acting as the driver for the compose Spark cluster (`SPARK_MASTER`, default `spark://spark-master:7077`) and reading MinIO over S3A. See `notebooks/doc.md`. Variables: `JUPYTER_PORT`, `JUPYTER_TOKEN`, `SPARK_MASTER`. The `.ivy2` directory is created in the image so the `jupyter-ivy` volume inherits `spark` ownership (without it Spark cannot cache packages).
+`jupyter/Dockerfile` builds the opt-in `jupyter` service (profile `notebooks`): `apache/spark:3.5.3` + PySpark 3.5.3 + Delta 3.2.1 + JupyterLab, acting as the driver for the compose Spark cluster (`spark://spark-master:7077`, fixed in the notebook; there is no local-mode option) and reading MinIO over S3A. See `notebooks/doc.md`. Variables: `JUPYTER_PORT`, `JUPYTER_TOKEN`. The `.ivy2` directory is created in the image so the `jupyter-ivy` volume inherits `spark` ownership (without it Spark cannot cache packages).
 
 ## Spark job service (`bronze-to-silver`)
 

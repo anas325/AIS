@@ -276,7 +276,6 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-ais-dev}
-      SPARK_MASTER: ${SPARK_MASTER:-spark://spark-master:7077}  # local[*] to run in-process
     volumes:
       - ./notebooks:/workspace/notebooks
       - ./batch:/workspace/batch:ro   # silver transforms, for tests and notebooks

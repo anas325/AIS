@@ -6,7 +6,7 @@ Interactive exploration of the lakehouse with PySpark. Notebooks are read-only c
 
 The notebook is the Spark **driver**, running in a Jupyter container (the host has no Java/PySpark), and its jobs execute on the compose cluster (`spark-master` + `spark-worker`, `spark://spark-master:7077`). The image (`infra/jupyter/Dockerfile`) is `apache/spark:3.5.3` plus `pyspark==3.5.3`, `delta-spark==3.2.1` and JupyterLab, so driver and cluster share the same Spark and Python (3.8) versions.
 
-The cluster images have no Delta or S3 jars. The driver resolves `delta-spark` and `hadoop-aws` (about 280 MB, mostly the AWS SDK) from Maven Central into the `jupyter-ivy` volume and ships them to the executors, so the cluster needs no changes. Set `SPARK_MASTER=local[*]` (env var for the container) to run in-process instead.
+The cluster images have no Delta or S3 jars. The driver resolves `delta-spark` and `hadoop-aws` (about 280 MB, mostly the AWS SDK) from Maven Central into the `jupyter-ivy` volume and ships them to the executors, so the cluster needs no changes. Notebooks always use the cluster; there is no local-mode option.
 
 Driver networking: executors connect back to the driver, so the notebook sets `spark.driver.host` to the container IP and pins `spark.driver.port=7001` / `spark.blockManager.port=7002` (reachable inside the compose network; not published to the host). It requests 2 cores and 1 GB per executor to fit the worker (2 cores, 2 GB).
 
@@ -45,7 +45,7 @@ docker compose --profile notebooks run --rm --no-deps jupyter \
 
 ## Known gaps
 
-- Only one notebook at a time can hold the worker's 2 cores; a second Spark session will wait for resources (or use `SPARK_MASTER=local[*]`). Stop sessions with `spark.stop()` (last cell).
+- Only one notebook at a time can hold the worker's 2 cores; a second Spark session (including the `bronze-to-silver` job) will wait for resources. Stop sessions with `spark.stop()` (last cell).
 - The driver ports (7001/7002) are fixed, so two concurrent cluster-mode notebooks will collide.
 - Package jars are fetched from Maven Central at runtime, so the first run needs internet access.
 - No notebooks yet for silver/gold or the serving DB.
