@@ -112,7 +112,7 @@ docker compose --profile apps up -d consumer         # in compose (opt-in profil
 
 ## Batch loaders
 
-Reference data pulled on demand (later scheduled by Airflow's `ingest_reference_data` DAG) into bronze Delta tables on MinIO. Run manually for now:
+Reference data pulled on demand (scheduled by the Airflow DAGs `ingest_ports` (weekly) and `ingest_weather` (every 6 h); see `airflow/doc.md`) into bronze Delta tables on MinIO. Run manually for now:
 
 ```bash
 uv run python ingestion/batch/ports.py [wpi|locode|all]   # default: all
@@ -160,7 +160,7 @@ Open-Meteo Marine API (free, no key) -> `bronze/weather_marine`, one record per 
 
 - Unit tests: `tests/unit/test_batch.py` (row building, key logic, location selection, response pairing). The live run against the real APIs and MinIO was done manually.
 - Same single-writer caveat as the consumer: no DynamoDB lock table, so do not run two loaders against the same table at once.
-- Not yet scheduled; no Airflow DAG, no Dockerfile for the loaders.
+- Scheduled by Airflow (see `airflow/doc.md`), which runs them in-process in its own image; there is still no separate Dockerfile for the loaders.
 - Not loaded yet: MID-to-country and AIS ship-type seeds, OpenSanctions, EEZ polygons, NDBC/CO-OPS observations.
 
 ## Dependencies

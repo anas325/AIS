@@ -22,7 +22,7 @@ Prometheus + Grafana monitor Kafka and the serving DB.
 - `streaming/spark_stream/` – `job.py` (I/O wiring) + `transformations.py` (pure functions, unit-tested)
 - `batch/spark_jobs/` – bronze -> silver (`silver_transforms.py` pure functions, `bronze_to_silver.py` job; implemented, see `batch/doc.md` for verification status)
 - `dbt/` – dbt-duckdb project: staging / intermediate / marts, seeds hold port geofence radii; implemented, gold is Parquet in `s3://gold`
-- `airflow/dags/`, `airflow/plugins/`
+- `airflow/` – DAGs (`ingest_ports`, `ingest_weather`, `silver_to_gold`), `plugins/ais_jobs.py` task factories, custom image; implemented, see `airflow/doc.md`
 - `infra/` – Kafka topic configs, Postgres `init.sql`, Prometheus, Grafana (dashboard JSON committed)
 - `notebooks/` – PySpark exploration notebooks (`00_exploration.ipynb` checks bronze); run in the Jupyter container
 - `tests/unit`, `tests/integration`
@@ -32,7 +32,7 @@ Not everything above exists yet; the target tree is the plan. Implemented so far
 
 ## Module documentation
 
-Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`, `notebooks/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`, `batch/doc.md`, `streaming/doc.md`, `infra/doc.md`, `notebooks/doc.md`, `dbt/doc.md`.
+Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`, `infra/`, `notebooks/`) has a `doc.md` at its root describing what it does, its components and their status, configuration, how to run it, and known gaps. **Update the module's `doc.md` in the same change whenever you add, remove or alter behaviour, config, interfaces or status in that module.** When creating a new module, create its `doc.md` first. Existing: `ingestion/doc.md`, `batch/doc.md`, `streaming/doc.md`, `infra/doc.md`, `notebooks/doc.md`, `dbt/doc.md`, `airflow/doc.md`.
 
 ## Commands
 
@@ -42,6 +42,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 - Run batch loaders: `uv run python ingestion/batch/ports.py` then `uv run python ingestion/batch/weather.py`
 - Notebooks: `docker compose --profile notebooks up -d jupyter`, then http://localhost:8888 (token `JUPYTER_TOKEN`, default `ais-dev`). Commit notebooks without outputs.
 - Silver job: `docker compose --profile jobs run --rm bronze-to-silver [--only ais,ports,locodes,weather] [--full-refresh]` (runs on the Spark cluster; do not run while a cluster-mode notebook is open)
+- Airflow DAGs (paused until unpaused): UI http://localhost:8085; `docker compose up -d airflow-webserver airflow-scheduler`; needs `HOST_PROJECT_DIR` in `.env` (see `airflow/doc.md`)
 - dbt silver -> gold (dbt-duckdb, reads silver Delta, writes Parquet to `s3://gold`): `docker compose --profile jobs run --rm dbt build` (see `dbt/doc.md`; run the silver job first)
 - Streaming job (Kafka -> Postgres serving, feeds the Grafana "AIS Live Maritime" dashboard): `docker compose --profile streaming up -d spark-stream` (see `streaming/doc.md`)
 - Unit tests: `uv run pytest tests/unit` (Spark tests skip on the host; run them with `docker compose --profile notebooks run --rm --no-deps jupyter python3 -m pytest /workspace/tests/unit/test_silver_transforms.py -q`)

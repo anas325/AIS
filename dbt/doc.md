@@ -14,7 +14,7 @@ dbt project that turns the silver Delta tables into the gold layer. It runs on *
 | Seed | `seeds/port_geofence_radius.csv` | Implemented |
 | Tests | schema YAML + `tests/*.sql` (48 data tests) | Implemented |
 | Compose service | `docker-compose.yml`, service `dbt`, profile `jobs` | Implemented |
-| Airflow DAG `silver_to_gold` | | Planned |
+| Airflow DAG `silver_to_gold` | `airflow/dags/silver_to_gold.py` | Implemented; runs `dbt build` hourly after the silver job (see `airflow/doc.md`) |
 
 **Verified live (2026-11-15):** `dbt build` ran against the real silver tables: 64 of 64 steps passed (1 seed, 5 views, 4 tables, 6 gold models, 48 tests). Silver positions (8,934) equal gold `fct_vessel_positions` (8,934), and all 6 Parquet files landed in `s3://gold`. The data set is small and shallow (about 1.2 positions per vessel per day), so the visit, dwell and distance logic is only lightly exercised on real data.
 
@@ -68,7 +68,7 @@ The project is mounted read-only; build artefacts, logs, the DuckDB catalogue an
 ## Known gaps
 
 - **Gold is Parquet, not Delta.** dbt-duckdb writes Parquet. Each run rewrites every mart in full (no incremental, no partitioning). Fine at this volume; revisit with incremental `delete+insert` or partitioned output as data grows. Readers see a file replaced in place, not an atomic table swap.
-- **Not scheduled.** No Airflow `silver_to_gold` DAG yet.
+- **Scheduled hourly** by the Airflow `silver_to_gold` DAG, which rewrites every mart each run.
 - **Port geofence is a radius**, not a polygon.
 - **Sparse AIS means thin visits.** A vessel seen once in a geofence is a one-position call with zero dwell.
 - **No flag state.** `dim_vessel` has no MID-to-country mapping yet.

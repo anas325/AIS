@@ -1,5 +1,12 @@
 # Design decisions
 
+## Orchestration: three Airflow DAGs, sibling containers via the Docker socket
+
+- **Why three DAGs:** ports/LOCODE are weekly (each run appends a full 116k-row snapshot), weather is every 6 h, and silver -> gold is hourly. One daily DAG would either bloat bronze or under-refresh gold.
+- **Why DockerOperator for Spark and dbt:** it reuses the exact images and flags of the compose services, so a DAG run and a manual `docker compose run` behave the same, and Airflow's image needs neither Java nor dbt. Loaders are plain Python and run in-process.
+- **Trade-off:** the scheduler mounts the Docker socket (root-equivalent on the host) and bind mounts need the host path (`HOST_PROJECT_DIR`). Fine for local dev; a socket proxy or a remote executor would replace it elsewhere.
+- **Why a 1-slot `spark` pool:** the worker has 4 cores, streaming holds 1 and each silver run takes 2, so two concurrent silver runs would block on resources.
+
 ## Silver to gold: dbt-duckdb over silver Delta, gold as Parquet
 
 - **Why dbt-duckdb:** DuckDB reads silver Delta on MinIO in place (`delta_scan`) and writes marts straight to `s3://gold`. One pip package in a short-lived container, no Thrift server or metastore, and no spare worker cores needed (the Spark worker is already committed to streaming and the silver job).
