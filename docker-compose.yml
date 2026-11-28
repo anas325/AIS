@@ -250,6 +250,7 @@ services:
   # as a cluster-mode notebook, and the worker has only 2 cores.
   bronze-to-silver:
     profiles: ["jobs"]
+    user: root
     image: apache/spark:3.5.3
     entrypoint:
       - /bin/sh
@@ -273,7 +274,7 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
       - ./batch:/opt/jobs/batch:ro
-      - jupyter-ivy:/ivy
+      - spark-ivy:/ivy
     depends_on:
       minio-init:
         condition: service_completed_successfully
@@ -310,6 +311,7 @@ services:
     profiles: ["streaming"]
     image: apache/spark:3.5.3
     restart: unless-stopped
+    user : root
     entrypoint:
       - /bin/sh
       - -c
@@ -347,7 +349,7 @@ services:
       - ./streaming:/opt/jobs/streaming:ro
       - ./batch:/opt/jobs/batch:ro
       - ./infra/postgres/serving.sql:/opt/jobs/serving.sql:ro
-      - jupyter-ivy:/ivy
+      - spark-ivy:/ivy
     depends_on:
       kafka-init:
         condition: service_completed_successfully
@@ -416,6 +418,7 @@ volumes:
   postgres-data:
   pgadmin-data:
   jupyter-ivy:
+  spark-ivy:
   dbt-state:
   prometheus-data:
   grafana-data:
