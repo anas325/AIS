@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="990" viewBox="0 0 1600 990"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/></marker></defs><rect width="1600" height="990" fill="white"/><text x="800" y="36.0" font-size="28" fill="#1e1e1e" text-anchor="middle" font-weight="700" font-family="Helvetica, Arial, sans-serif">AIS Maritime Pipeline</text>
+<text x="800" y="62.0" font-size="16" fill="#555" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Lambda-style hybrid (speed path + batch path) over a medallion lakehouse</text>
+<rect x="430" y="80" width="1150" height="125" rx="14" fill="#e5dbff" fill-opacity="0.35" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="446" y="104.0" font-size="16" fill="#6d28d9" text-anchor="start" font-weight="700" font-family="Helvetica, Arial, sans-serif">MONITORING</text>
+<rect x="660" y="235" width="920" height="240" rx="14" fill="#dbe4ff" fill-opacity="0.35" stroke="#4a9eed" stroke-width="1.5"/>
+<text x="676" y="259.0" font-size="16" fill="#1d4ed8" text-anchor="start" font-weight="700" font-family="Helvetica, Arial, sans-serif">SPEED PATH - hot, seconds of latency</text>
+<rect x="660" y="505" width="920" height="465" rx="14" fill="#d3f9d8" fill-opacity="0.35" stroke="#22c55e" stroke-width="1.5"/>
+<text x="676" y="529.0" font-size="16" fill="#15803d" text-anchor="start" font-weight="700" font-family="Helvetica, Arial, sans-serif">BATCH PATH - medallion lakehouse on MinIO</text>
+<rect x="430" y="235" width="190" height="250" rx="14" fill="#d0bfff" fill-opacity="0.35" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="446" y="259.0" font-size="16" fill="" text-anchor="start" font-weight="700" font-family="Helvetica, Arial, sans-serif"></text>
+<text x="525" y="262.0" font-size="20" fill="#6d28d9" text-anchor="middle" font-weight="700" font-family="Helvetica, Arial, sans-serif">Kafka</text>
+<rect x="20" y="305" width="170" height="70" rx="10" fill="#ffd8a8" stroke="#f59e0b" stroke-width="2"/>
+<text x="105.0" y="335.20000000000005" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">aisstream.io</text>
+<text x="105.0" y="356.00000000000006" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">websocket (wss)</text>
+<rect x="230" y="295" width="170" height="90" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+<text x="315.0" y="324.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">producer</text>
+<text x="315.0" y="345.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">wss -&gt; Kafka</text>
+<text x="315.0" y="366.40000000000003" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">key = MMSI</text>
+<path d="M190,340 L230,340" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="450" y="280" width="150" height="60" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+<text x="525.0" y="305.20000000000005" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais.raw</text>
+<text x="525.0" y="326.00000000000006" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">keyed by MMSI</text>
+<rect x="450" y="360" width="150" height="60" rx="10" fill="#ffc9c9" stroke="#ef4444" stroke-width="2"/>
+<text x="525.0" y="385.20000000000005" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais.dlq</text>
+<text x="525.0" y="406.00000000000006" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">invalid records</text>
+<text x="445" y="445.0" font-size="14" fill="#555" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif">topics made by kafka-init</text>
+<text x="445" y="463.2" font-size="14" fill="#555" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif">(auto-create off)</text>
+<path d="M400,340 L450,310" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="450" y="115" width="170" height="70" rx="10" fill="#eebefa" stroke="#8b5cf6" stroke-width="2"/>
+<text x="535.0" y="145.2" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">kafka-exporter</text>
+<text x="535.0" y="166.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">:9308</text>
+<path d="M535,235 L535,185" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+<rect x="544.6" y="201" width="30.799999999999997" height="20" fill="white" fill-opacity="0.9"/>
+<text x="560" y="215.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">lag</text>
+<rect x="700" y="115" width="190" height="70" rx="10" fill="#eebefa" stroke="#8b5cf6" stroke-width="2"/>
+<text x="795.0" y="145.2" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Prometheus</text>
+<text x="795.0" y="166.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">:9090</text>
+<path d="M620,150 L700,150" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="633.2" y="126" width="53.599999999999994" height="20" fill="white" fill-opacity="0.9"/>
+<text x="660" y="140.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">scrape</text>
+<rect x="690" y="290" width="230" height="165" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+<text x="805.0" y="326.1" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Spark Structured</text>
+<text x="805.0" y="346.90000000000003" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Streaming (job.py)</text>
+<text x="805.0" y="367.70000000000005" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">parse + validate</text>
+<text x="805.0" y="388.5" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">(shared silver_transforms)</text>
+<text x="805.0" y="409.3" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">latest_per_vessel</text>
+<text x="805.0" y="430.1" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">port geofence</text>
+<path d="M600,310 L690,350" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="990" y="275" width="290" height="190" rx="10" fill="#c3fae8" stroke="#06b6d4" stroke-width="2"/>
+<text x="1135.0" y="323.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Postgres &#x27;ais&#x27; (serving)</text>
+<text x="1135.0" y="344.40000000000003" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">vessel_latest</text>
+<text x="1135.0" y="365.20000000000005" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">  upsert, newer event_ts wins</text>
+<text x="1135.0" y="386.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">position_history</text>
+<text x="1135.0" y="406.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">  ON CONFLICT DO NOTHING</text>
+<text x="1135.0" y="427.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">stream_metrics</text>
+<path d="M920,370 L990,370" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="928.2" y="346" width="53.599999999999994" height="20" fill="white" fill-opacity="0.9"/>
+<text x="955" y="360.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">upsert</text>
+<rect x="1330" y="295" width="200" height="110" rx="10" fill="#b2f2bb" stroke="#22c55e" stroke-width="2"/>
+<text x="1430.0" y="334.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Grafana :3000</text>
+<text x="1430.0" y="355.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">AIS Live Maritime</text>
+<text x="1430.0" y="376.40000000000003" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">+ Gold dashboard</text>
+<path d="M1280,350 L1330,350" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M890,150 L1430,150 L1430,295" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+<rect x="1091.4" y="126" width="137.2" height="20" fill="white" fill-opacity="0.9"/>
+<text x="1160" y="140.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Kafka lag metrics</text>
+<rect x="690" y="560" width="170" height="90" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+<text x="775.0" y="589.8000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">consumer</text>
+<text x="775.0" y="610.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">batched flush</text>
+<text x="775.0" y="631.4000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Delta commits</text>
+<path d="M620,445 L690,595" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="599.4" y="506" width="61.199999999999996" height="20" fill="white" fill-opacity="0.9"/>
+<text x="630" y="520.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais.raw</text>
+<rect x="920" y="550" width="230" height="110" rx="10" fill="#ffd8a8" stroke="#f59e0b" stroke-width="2"/>
+<text x="1035.0" y="579.4" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">BRONZE (Delta)</text>
+<text x="1035.0" y="600.1999999999999" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais_raw, ports_*,</text>
+<text x="1035.0" y="621.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">weather_marine</text>
+<text x="1035.0" y="641.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">raw and immutable</text>
+<path d="M860,605 L920,605" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1210" y="560" width="220" height="90" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+<text x="1320.0" y="589.8000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">bronze_to_silver</text>
+<text x="1320.0" y="610.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Spark batch job</text>
+<text x="1320.0" y="631.4000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">watermark + lookback</text>
+<path d="M1150,605 L1210,605" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1210" y="720" width="220" height="140" rx="10" fill="#e9ecef" stroke="#868e96" stroke-width="2"/>
+<text x="1320.0" y="754.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">SILVER (Delta)</text>
+<text x="1320.0" y="774.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais_positions</text>
+<text x="1320.0" y="795.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais_static</text>
+<text x="1320.0" y="816.4" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ais_quarantine</text>
+<text x="1320.0" y="837.2" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">weather, ports</text>
+<path d="M1320,650 L1320,720" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1337.0" y="676" width="46.0" height="20" fill="white" fill-opacity="0.9"/>
+<text x="1360" y="690.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">MERGE</text>
+<rect x="920" y="730" width="230" height="110" rx="10" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2"/>
+<text x="1035.0" y="769.8000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">dbt-duckdb</text>
+<text x="1035.0" y="790.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">stg_ / int_ / fct_ / dim_</text>
+<text x="1035.0" y="811.4000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">geofence seeds</text>
+<path d="M1210,790 L1150,790" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="690" y="720" width="170" height="140" rx="10" fill="#fff3bf" stroke="#f59e0b" stroke-width="2"/>
+<text x="775.0" y="764.4" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">GOLD</text>
+<text x="775.0" y="785.1999999999999" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Parquet in</text>
+<text x="775.0" y="806.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">s3://gold</text>
+<text x="775.0" y="826.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">marts</text>
+<path d="M920,785 L860,785" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="690" y="905" width="300" height="55" rx="10" fill="#b2f2bb" stroke="#22c55e" stroke-width="2"/>
+<text x="840.0" y="928.0" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Postgres &#x27;analytics&#x27; (gold copy)</text>
+<text x="840.0" y="947.5" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">for Grafana, Superset, Power BI</text>
+<path d="M775,860 L775,905" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="785.8" y="874" width="38.4" height="20" fill="white" fill-opacity="0.9"/>
+<text x="805" y="888.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">copy</text>
+<rect x="20" y="625" width="170" height="55" rx="10" fill="#ffd8a8" stroke="#f59e0b" stroke-width="2"/>
+<text x="105.0" y="658.1" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Weather API</text>
+<rect x="20" y="705" width="170" height="55" rx="10" fill="#ffd8a8" stroke="#f59e0b" stroke-width="2"/>
+<text x="105.0" y="737.4" font-size="14" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Ports (WPI, UN/LOCODE)</text>
+<rect x="230" y="645" width="170" height="90" rx="10" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2"/>
+<text x="315.0" y="674.8000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ingestion/batch</text>
+<text x="315.0" y="695.6" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ports.py</text>
+<text x="315.0" y="716.4000000000001" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">weather.py</text>
+<path d="M190,653 L230,675" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M190,732 L230,710" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M400,690 L1035,690 L1035,660" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="487.6" y="666" width="144.79999999999998" height="20" fill="white" fill-opacity="0.9"/>
+<text x="560" y="680.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">snapshots appended</text>
+<rect x="230" y="805" width="170" height="110" rx="10" fill="#fff3bf" stroke="#f59e0b" stroke-width="2"/>
+<text x="315.0" y="834.4" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Airflow :8085</text>
+<text x="315.0" y="855.1999999999999" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ingest_ports</text>
+<text x="315.0" y="876.0" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">ingest_weather</text>
+<text x="315.0" y="896.8" font-size="16" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">silver_to_gold</text>
+<path d="M315,805 L315,735" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+<path d="M400,875 L1035,875 L1035,840" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+<rect x="467.6" y="851" width="144.79999999999998" height="20" fill="white" fill-opacity="0.9"/>
+<text x="540" y="865.0" font-size="14" fill="#444" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">silver_to_gold DAG</text>
+<rect x="1020" y="895" width="540" height="65" rx="10" fill="#fff3bf" stroke="#f59e0b" stroke-width="2"/>
+<text x="1290.0" y="923.3" font-size="14" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">Late data: silver watermark on ingested_at (1h lookback),</text>
+<text x="1290.0" y="941.5" font-size="14" fill="#1e1e1e" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif">MERGE on Kafka offsets; serving upserts only if event_ts is newer</text></svg>
