@@ -1,0 +1,3 @@
+*.sh text eol=lf
+infra/azure/cloud-init.yml text eol=lf
+infra/caddy/Caddyfile text eol=lf

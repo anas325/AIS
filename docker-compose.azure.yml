@@ -1,0 +1,105 @@
+# Azure single-VM override. Use through infra/azure/stack.sh, which runs
+#   docker compose -f docker-compose.yml -f docker-compose.azure.yml --profile apps --profile streaming ...
+# Changes vs local:
+#   - every host port binds to 127.0.0.1 (Docker bypasses ufw; the NSG is the outer wall, this the inner).
+#     Reach admin UIs through an SSH tunnel, see infra/doc.md.
+#   - Caddy terminates HTTPS for Grafana, the only public service (needs SITE_ADDRESS in .env).
+#   - long-running services restart on failure and on boot; kafka-ui and pgadmin move to profile "tools".
+#   - Kafka heap capped so the stack fits a 16 GB VM.
+# `!override` replaces the base list instead of appending to it (Compose >= 2.24.4).
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  kafka:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:9092:9092"
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms768m -Xmx768m"
+
+  kafka-exporter:
+    <<: *restart
+
+  kafka-ui:
+    profiles: ["tools"]
+    ports: !override
+      - "127.0.0.1:8090:8080"
+
+  minio:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+  postgres:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:5432:5432"
+
+  pgadmin:
+    profiles: ["tools"]
+    ports: !override
+      - "127.0.0.1:5050:80"
+
+  spark-master:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:8080:8080"
+
+  spark-worker:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:8081:8081"
+
+  airflow-webserver:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:8085:8080"
+
+  airflow-scheduler:
+    <<: *restart
+
+  spark-stream:
+    ports: !override
+      - "127.0.0.1:4041:4041"
+
+  jupyter:
+    ports: !override
+      - "127.0.0.1:8888:8888"
+
+  prometheus:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    <<: *restart
+    ports: !override
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SERVER_ROOT_URL: https://${SITE_ADDRESS:-localhost}
+      # Read-only public dashboards for a portfolio link; set false to require login.
+      GF_AUTH_ANONYMOUS_ENABLED: ${GRAFANA_ANONYMOUS_ENABLED:-false}
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+
+  caddy:
+    image: caddy:2.8.4
+    <<: *restart
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env (the VM's FQDN)}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - grafana
+
+volumes:
+  caddy-data:
+  caddy-config:

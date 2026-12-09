@@ -1,5 +1,13 @@
 # Design decisions
 
+## Hosting: one Azure Spot VM running docker compose
+
+- **Why one VM:** the stack is ~15 containers built for compose. Managed equivalents (Event Hubs Kafka surface, Postgres Flexible Server, Synapse/Databricks/HDInsight for Spark, managed Airflow) would cost 150-400+ USD/month before any data flows and need code changes; a 16 GB VM runs the same compose file for ~20-35 USD/month.
+- **Why Spot:** 70-90% cheaper than pay-as-you-go. The pipeline tolerates outages: Kafka, Postgres and the stream checkpoint survive a deallocation, and a Logic App starts the VM again after an eviction. The cost is a gap in live data during an eviction.
+- **Why keep MinIO instead of Blob Storage:** S3 paths, Delta, dbt-duckdb and the Spark S3A config stay identical to local; Blob would need `abfss://` and different auth in three places. Trade-off: the lake lives on the VM disk with no redundancy.
+- **Why only Grafana is public:** it is the portfolio-facing view. Everything else binds to localhost and is reached through SSH tunnels, so the NSG only opens 80/443 (Caddy, automatic HTTPS) and 22 from one IP.
+- **Why secrets are copied by hand, not passed to the deployment:** custom data and deployment parameters are stored in Azure; an `scp`'d `.env` is not. Key Vault would be the next step.
+
 ## Orchestration: three Airflow DAGs, sibling containers via the Docker socket
 
 - **Why three DAGs:** ports/LOCODE are weekly (each run appends a full 116k-row snapshot), weather is every 6 h, and silver -> gold is hourly. One daily DAG would either bloat bronze or under-refresh gold.

@@ -1,0 +1,56 @@
+#cloud-config
+# First-boot setup for the AIS VM (rendered by main.bicep; __PLACEHOLDERS__ are replaced there).
+# Installs Docker + Compose, adds swap, clones the repo to /opt/ais and installs ais-stack.service,
+# which runs the compose stack on every boot (including after a Spot eviction) once /opt/ais/.env exists.
+# Secrets are NOT passed here: copy .env to the VM yourself (see infra/doc.md).
+
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+
+swap:
+  filename: /swapfile
+  size: 4G
+
+write_files:
+  - path: /etc/systemd/system/ais-stack.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AIS pipeline (docker compose)
+      Requires=docker.service
+      After=docker.service network-online.target
+      Wants=network-online.target
+      ConditionPathExists=/opt/ais/.env
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      WorkingDirectory=/opt/ais
+      ExecStart=/opt/ais/infra/azure/stack.sh up
+      ExecStop=/opt/ais/infra/azure/stack.sh stop
+      TimeoutStartSec=1800
+
+      [Install]
+      WantedBy=multi-user.target
+
+  # Docker logs otherwise grow unbounded on the 64 GB disk.
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "log-driver": "local",
+        "log-opts": { "max-size": "20m", "max-file": "3" }
+      }
+
+runcmd:
+  - systemctl restart docker
+  - usermod -aG docker __ADMIN_USER__
+  - git clone --branch __REPO_BRANCH__ __REPO_URL__ /opt/ais
+  - chown -R __ADMIN_USER__:__ADMIN_USER__ /opt/ais
+  - chmod +x /opt/ais/infra/azure/stack.sh
+  - systemctl daemon-reload
+  - systemctl enable ais-stack.service

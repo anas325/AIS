@@ -16,14 +16,14 @@ Prometheus + Grafana monitor Kafka and the serving DB.
 
 ## Repository layout
 
-- `ingestion/producer/` – websocket -> Kafka (`main.py` exists; `schemas.py`, `Dockerfile` planned)
+- `ingestion/producer/` – websocket -> Kafka (`main.py`, `Dockerfile`; compose service `producer` in profile `apps`; `schemas.py` planned)
 - `ingestion/consumer/` – Kafka -> bronze
 - `ingestion/batch/` – weather and port reference data -> bronze
 - `streaming/spark_stream/` – `job.py` (I/O wiring) + `transformations.py` (pure functions, unit-tested)
 - `batch/spark_jobs/` – bronze -> silver (`silver_transforms.py` pure functions, `bronze_to_silver.py` job; implemented, see `batch/doc.md` for verification status)
 - `dbt/` – dbt-duckdb project: staging / intermediate / marts, seeds hold port geofence radii; implemented, gold is Parquet in `s3://gold`
 - `airflow/` – DAGs (`ingest_ports`, `ingest_weather`, `silver_to_gold`), `plugins/ais_jobs.py` task factories, custom image; implemented, see `airflow/doc.md`
-- `infra/` – Kafka topic configs, Postgres `init.sql`, Prometheus, Grafana (dashboard JSON committed)
+- `infra/` – Kafka topic configs, Postgres `init.sql`, Prometheus, Grafana (dashboard JSON committed), Caddy, `azure/` (Bicep + cloud-init for the single Spot VM; override in `docker-compose.azure.yml`)
 - `notebooks/` – PySpark exploration notebooks (`00_exploration.ipynb` checks bronze); run in the Jupyter container
 - `tests/unit`, `tests/integration`
 - `docs/decisions.md` – record why Kafka, why Delta, trade-offs when making design choices
@@ -45,6 +45,7 @@ Every top-level module (`ingestion/`, `streaming/`, `batch/`, `dbt/`, `airflow/`
 - Airflow DAGs (paused until unpaused): UI http://localhost:8085; `docker compose up -d airflow-webserver airflow-scheduler`; needs `HOST_PROJECT_DIR` in `.env` (see `airflow/doc.md`)
 - dbt silver -> gold (dbt-duckdb, reads silver Delta, writes Parquet to `s3://gold`): `docker compose --profile jobs run --rm dbt build` (see `dbt/doc.md`; run the silver job first)
 - Streaming job (Kafka -> Postgres serving, feeds the Grafana "AIS Live Maritime" dashboard): `docker compose --profile streaming up -d spark-stream` (see `streaming/doc.md`)
+- Azure (single Spot VM): deploy `infra/azure/main.bicep`, then on the VM `infra/azure/stack.sh up|ps|logs` (see `infra/doc.md`)
 - Unit tests: `uv run pytest tests/unit` (Spark tests skip on the host; run them with `docker compose --profile notebooks run --rm --no-deps jupyter python3 -m pytest /workspace/tests/unit/test_silver_transforms.py -q`)
 - Stack: `cp .env.example .env`, fill in secrets, then `docker compose up -d`
 - Planned Makefile targets: `make up / down / test / lint`; lint with ruff, test with pytest

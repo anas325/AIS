@@ -225,6 +225,21 @@ services:
 
   # ------------------------------------------------------------ Ingestion apps
   # Opt-in:  docker compose --profile apps up -d
+  producer:
+    profiles: ["apps"]
+    build:
+      context: .
+      dockerfile: ingestion/producer/Dockerfile
+    restart: unless-stopped
+    environment:
+      AIS_API_KEY: ${AIS_API_KEY:-}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      AIS_BOUNDING_BOXES: ${AIS_BOUNDING_BOXES:-[[[-90, -180], [90, 180]]]}
+      AIS_MESSAGE_TYPES: ${AIS_MESSAGE_TYPES:-}
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
   consumer:
     profiles: ["apps"]
     build:

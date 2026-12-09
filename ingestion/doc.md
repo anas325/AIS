@@ -8,7 +8,7 @@ Gets data into the platform: live AIS messages into Kafka, and (planned) referen
 | --- | --- | --- |
 | Producer (AIS websocket -> Kafka) | `producer/main.py` | Implemented, not yet run against a live broker/stream |
 | Producer message schema | `producer/schemas.py` | Planned |
-| Producer Dockerfile | `producer/Dockerfile` | Planned |
+| Producer Dockerfile + compose service | `producer/Dockerfile`, service `producer` (profile `apps`) | Implemented; not yet run in a container against the live stream |
 | Consumer (Kafka -> bronze Delta) | `consumer/main.py`, `consumer/Dockerfile` | Implemented; tested end to end against local Kafka + MinIO |
 | Batch loader: ports (WPI, UN/LOCODE -> bronze) | `batch/ports.py` | Implemented; run live |
 | Batch loader: marine weather (Open-Meteo -> bronze) | `batch/weather.py` | Implemented; run live |
@@ -47,7 +47,11 @@ Needs the Kafka stack up and topic `ais.raw` created (auto topic creation is off
 ```bash
 docker compose up -d kafka kafka-init
 uv run python ingestion/producer/main.py
+# or as a container (reads AIS_API_KEY, AIS_BOUNDING_BOXES, AIS_MESSAGE_TYPES from .env):
+docker compose --profile apps up -d producer
 ```
+
+The container uses the same `uv` base image as the consumer. It is the way the producer runs on the Azure VM (see `infra/doc.md`).
 
 ### Known gaps
 
