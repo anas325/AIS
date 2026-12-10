@@ -36,6 +36,7 @@ Dependencies between DAGs are by convention, not enforced: `ingest_weather` need
 ## Configuration
 
 - `HOST_PROJECT_DIR` in `.env` (required; compose refuses to start the scheduler without it): the repo's absolute path **on the Docker host**, e.g. `C:/_Projects/AIS`. Sibling containers bind-mount `batch/` and `dbt/` from there, which is why it cannot be a container path.
+- `DOCKER_GID` in `.env` (default `0`): the host group that owns `/var/run/docker.sock`, added to the scheduler with `group_add`. Required on a Linux host (e.g. the Azure VM), where the socket is `root:docker 660` and the `airflow` user (uid 50000) otherwise fails with `Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))`. Set it to `getent group docker | cut -d: -f3`. Docker Desktop does not need it.
 - The scheduler gets `S3_ENDPOINT`, the MinIO credentials and the Postgres credentials from compose.
 - `plugins/ais_jobs.py` hardcodes the compose project name (`ais-maritime-pipeline`, used for the network and the `jupyter-ivy` and `dbt-state` volumes) and the dbt image tag `ais-dbt:1.9.4`.
 
