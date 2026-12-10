@@ -83,8 +83,11 @@ def silver_task(task_id: str, only: str | None = None, full_refresh: bool = Fals
         environment={"S3_ENDPOINT": "http://minio:9000", **_s3_env()},
         mounts=[
             Mount(source=_host_dir("batch"), target="/opt/jobs/batch", type="bind", read_only=True),
-            Mount(source=f"{COMPOSE_PROJECT}_jupyter-ivy", target="/ivy", type="volume"),
+            Mount(source=f"{COMPOSE_PROJECT}_spark-ivy", target="/ivy", type="volume"),
         ],
+        # As the bronze-to-silver compose service: the image user (spark, uid 185) cannot write a
+        # fresh root-owned volume, and ivy then fails with FileNotFoundException on /ivy/cache.
+        user="root",
         auto_remove="success",
         mount_tmp_dir=False,
         pool=SPARK_POOL,
