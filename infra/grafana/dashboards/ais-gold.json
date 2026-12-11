@@ -378,7 +378,7 @@
     {
       "id": 7,
       "type": "geomap",
-      "title": "Position density (0.1 degree cells)",
+      "title": "Position density (0.5 degree cells)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "gold-db"
@@ -399,7 +399,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "\nSELECT round(avg(p.lat)::numeric, 5)::float AS latitude, round(avg(p.lon)::numeric, 5)::float AS longitude,\n       count(*) AS positions, count(DISTINCT p.mmsi) AS vessels\nFROM analytics.fct_vessel_positions p\nLEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY floor(p.lat * 10), floor(p.lon * 10)\nLIMIT 100000"
+          "rawSql": "\nSELECT round(avg(p.lat)::numeric, 5)::float AS latitude, round(avg(p.lon)::numeric, 5)::float AS longitude,\n       count(*) AS positions, count(DISTINCT p.mmsi) AS vessels\nFROM analytics.fct_vessel_positions p\nLEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY floor(p.lat * 2), floor(p.lon * 2)\nORDER BY positions DESC LIMIT 5000"
         }
       ],
       "fieldConfig": {
@@ -442,27 +442,17 @@
         },
         "layers": [
           {
-            "type": "markers",
+            "type": "heatmap",
             "name": "Positions",
             "tooltip": true,
             "config": {
-              "showLegend": false,
-              "style": {
-                "size": {
-                  "field": "positions",
-                  "fixed": 4,
-                  "min": 3,
-                  "max": 14
-                },
-                "color": {
-                  "field": "positions",
-                  "fixed": "#00b4d8"
-                },
-                "opacity": 0.8,
-                "symbol": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/marker/circle.svg"
-                }
+              "blur": 15,
+              "radius": 6,
+              "weight": {
+                "field": "positions",
+                "fixed": 1,
+                "min": 0,
+                "max": 1
               }
             },
             "location": {

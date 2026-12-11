@@ -10,7 +10,7 @@
   "version": 1,
   "editable": true,
   "graphTooltip": 1,
-  "refresh": "30s",
+  "refresh": "1m",
   "time": {
     "from": "now-1h",
     "to": "now"
@@ -398,7 +398,7 @@
     {
       "id": 7,
       "type": "geomap",
-      "title": "Vessel density (0.1 degree cells, last 30 min)",
+      "title": "Vessel density (0.5 degree cells, last 30 min)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving-db"
@@ -419,7 +419,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT round(avg(lat)::numeric, 5)::float AS latitude, round(avg(lon)::numeric, 5)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\nGROUP BY floor(lat * 10), floor(lon * 10) ORDER BY vessels DESC LIMIT 100000"
+          "rawSql": "SELECT round(avg(lat)::numeric, 5)::float AS latitude, round(avg(lon)::numeric, 5)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\nGROUP BY floor(lat * 2), floor(lon * 2) ORDER BY vessels DESC LIMIT 5000"
         }
       ],
       "fieldConfig": {
@@ -439,9 +439,7 @@
       },
       "options": {
         "view": {
-          "id": "fit",
-          "padding": 5,
-          "maxZoom": 12,
+          "id": "coords",
           "lat": 30,
           "lon": 10,
           "zoom": 2,
@@ -480,7 +478,7 @@
                 "opacity": 0.8,
                 "symbol": {
                   "mode": "fixed",
-                  "fixed": "img/icons/marker/circe.svg"
+                  "fixed": "img/icons/marker/circle.svg"
                 }
               }
             },
