@@ -439,7 +439,9 @@
       },
       "options": {
         "view": {
-          "id": "zero",
+          "id": "fit",
+          "padding": 5,
+          "maxZoom": 12,
           "lat": 30,
           "lon": 10,
           "zoom": 2,
