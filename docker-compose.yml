@@ -134,6 +134,34 @@ services:
       timeout: 5s
       retries: 10
 
+  # One-shot: (re)creates the read-only role Grafana's Postgres data sources log in as, so public
+  # dashboard viewers never reach the database as the pipeline (super)user. Idempotent, runs on every up.
+  grafana-db-role:
+    image: postgres:16
+    restart: on-failure
+    entrypoint: ["psql"]
+    command:
+      - "-v"
+      - "ON_ERROR_STOP=1"
+      - "-h"
+      - "postgres"
+      - "-d"
+      - "ais"
+      - "-v"
+      - "reader=${GRAFANA_DB_USER:-grafana_reader}"
+      - "-v"
+      - "reader_password=${GRAFANA_DB_PASSWORD:?set GRAFANA_DB_PASSWORD in .env (Grafana's read-only Postgres role)}"
+      - "-f"
+      - "/sql/grafana_reader.sql"
+    environment:
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./infra/postgres/grafana_reader.sql:/sql/grafana_reader.sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   pgadmin:
     image: dpage/pgadmin4:8.14
     ports:
@@ -411,14 +439,15 @@ services:
       - prometheus-data:/prometheus
 
   grafana:
-    image: grafana/grafana:11.4.0
+    image: grafana/grafana:13.3.3
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Postgres data sources log in as this read-only role (grafana-db-role), never as POSTGRES_USER.
+      GRAFANA_DB_USER: ${GRAFANA_DB_USER:-grafana_reader}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?set GRAFANA_DB_PASSWORD in .env (Grafana's read-only Postgres role)}
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -426,8 +455,10 @@ services:
       - ./infra/grafana/maps:/usr/share/grafana/public/maps/ais:ro
       - grafana-data:/var/lib/grafana
     depends_on:
-      - prometheus
-      - postgres
+      prometheus:
+        condition: service_started
+      grafana-db-role:
+        condition: service_completed_successfully
 
 volumes:
   kafka-data:

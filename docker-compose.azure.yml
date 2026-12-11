@@ -86,6 +86,10 @@ services:
       # Let other sites frame the dashboards (drops X-Frame-Options: deny).
       # Which sites may do so is limited by Caddy's frame-ancestors header.
       GF_SECURITY_ALLOW_EMBEDDING: "true"
+      # The public side has no login (Caddy blocks /login); admins sign in through the SSH tunnel.
+      # Basic auth is off so the API cannot be used to guess the admin password either.
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_ANONYMOUS_HIDE_VERSION: "true"
 
   caddy:
     image: caddy:2.8.4

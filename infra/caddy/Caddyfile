@@ -5,5 +5,10 @@
 	encode zstd gzip
 	# Only these origins may frame Grafana (GRAFANA_FRAME_ANCESTORS, e.g. the portfolio).
 	header Content-Security-Policy "frame-ancestors 'self' {$GRAFANA_FRAME_ANCESTORS}"
+	# No sign-in from the internet: the public side is anonymous viewers only. Admins use the
+	# SSH tunnel to 127.0.0.1:3000, which bypasses Caddy (see infra/doc.md).
+	@login path /login /login/* /api/login/* /user/password/* /api/user/password/*
+	respond @login 404
+	request_header -Authorization
 	reverse_proxy grafana:3000
 }

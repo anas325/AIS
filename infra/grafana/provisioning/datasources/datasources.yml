@@ -8,15 +8,18 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
 
+  # Both Postgres sources use the read-only role from infra/postgres/grafana_reader.sql: anonymous
+  # viewers can send any SQL through /api/ds/query, so it must never be the pipeline (super)user.
+
   # Gold marts copied into Postgres by dbt (schema analytics); see dbt/doc.md.
   - name: Gold DB
     uid: gold-db
     type: postgres
     access: proxy
     url: postgres:5432
-    user: ${POSTGRES_USER}
+    user: ${GRAFANA_DB_USER}
     secureJsonData:
-      password: ${POSTGRES_PASSWORD}
+      password: ${GRAFANA_DB_PASSWORD}
     jsonData:
       database: ais
       sslmode: disable
@@ -26,9 +29,9 @@ datasources:
     type: postgres
     access: proxy
     url: postgres:5432
-    user: ${POSTGRES_USER}
+    user: ${GRAFANA_DB_USER}
     secureJsonData:
-      password: ${POSTGRES_PASSWORD}
+      password: ${GRAFANA_DB_PASSWORD}
     jsonData:
       database: ais
       sslmode: disable
