@@ -419,12 +419,10 @@
       },
       "options": {
         "view": {
-          "id": "fit",
-          "padding": 5,
-          "maxZoom": 12,
-          "lat": 30,
-          "lon": 10,
-          "zoom": 2,
+          "id": "coords",
+          "lat": 48,
+          "lon": 11.5,
+          "zoom": 4,
           "allLayers": true
         },
         "controls": {

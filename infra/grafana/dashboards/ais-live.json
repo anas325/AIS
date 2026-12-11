@@ -440,9 +440,9 @@
       "options": {
         "view": {
           "id": "coords",
-          "lat": 30,
-          "lon": 10,
-          "zoom": 2,
+          "lat": 48,
+          "lon": 11.5,
+          "zoom": 4,
           "allLayers": true
         },
         "controls": {
