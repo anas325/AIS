@@ -422,6 +422,8 @@ services:
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      # Port geofence GeoJSON written by infra/grafana/make_port_geofences.sh, served at public/maps/ais/
+      - ./infra/grafana/maps:/usr/share/grafana/public/maps/ais:ro
       - grafana-data:/var/lib/grafana
     depends_on:
       - prometheus

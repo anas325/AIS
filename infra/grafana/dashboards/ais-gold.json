@@ -440,6 +440,22 @@
         },
         "layers": [
           {
+            "type": "geojson",
+            "name": "Port geofences",
+            "tooltip": true,
+            "config": {
+              "src": "public/maps/ais/port-geofences-gold.geojson",
+              "rules": [],
+              "style": {
+                "color": {
+                  "fixed": "#f4a261"
+                },
+                "opacity": 0.35,
+                "lineWidth": 1
+              }
+            }
+          },
+          {
             "type": "heatmap",
             "name": "Positions",
             "tooltip": true,

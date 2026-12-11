@@ -460,6 +460,22 @@
         },
         "layers": [
           {
+            "type": "geojson",
+            "name": "Port geofences",
+            "tooltip": true,
+            "config": {
+              "src": "public/maps/ais/port-geofences-live.geojson",
+              "rules": [],
+              "style": {
+                "color": {
+                  "fixed": "#f4a261"
+                },
+                "opacity": 0.35,
+                "lineWidth": 1
+              }
+            }
+          },
+          {
             "type": "markers",
             "name": "Vessels",
             "config": {
