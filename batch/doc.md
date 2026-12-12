@@ -57,7 +57,7 @@ docker compose --profile jobs run --rm bronze-to-silver --only ais            # 
 docker compose --profile jobs run --rm bronze-to-silver --full-refresh
 ```
 
-The driver runs in the job container and executes on the compose cluster (`spark-master` + `spark-worker`). The cluster images have no Delta or S3 jars, so `--packages` ships `delta-spark` and `hadoop-aws` from the driver (cached in the shared `jupyter-ivy` volume; the first run downloads about 280 MB). S3 credentials come from `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`.
+The driver runs in the job container and executes on the compose cluster (`spark-master` + `spark-worker`). The cluster images have no Delta or S3 jars, so `--packages` ships `delta-spark` and `hadoop-aws` from the driver (cached in the shared `jupyter-ivy` volume; the first run downloads about 280 MB). S3 credentials come from `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`. Each run also leaves those jars and its executor logs in the worker's `/opt/spark/work/app-*` (inside the container, not a volume); the worker deletes finished applications' folders after a day (`SPARK_WORKER_OPTS` in `docker-compose.yml`), after they had reached 20 GB on the VM.
 
 Constraints:
 - The worker has 2 cores, and the job requests both. **Do not run it while a cluster-mode notebook is open** (they also share fixed driver ports 7001/7002).

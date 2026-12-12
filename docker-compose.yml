@@ -199,6 +199,13 @@ services:
       SPARK_NO_DAEMONIZE: "true"
       SPARK_WORKER_CORES: 4  # streaming job (1) + bronze-to-silver (2) + headroom
       SPARK_WORKER_MEMORY: 4g
+      # Each application leaves its jars (--packages, a few hundred MB) and logs in /opt/spark/work,
+      # inside the container's own layer; without cleanup this grew to 20 GB on the VM. Delete the
+      # folders of finished applications hourly once they are a day old (running ones are kept).
+      SPARK_WORKER_OPTS: >-
+        -Dspark.worker.cleanup.enabled=true
+        -Dspark.worker.cleanup.interval=3600
+        -Dspark.worker.cleanup.appDataTtl=86400
     depends_on:
       - spark-master
     ports:
