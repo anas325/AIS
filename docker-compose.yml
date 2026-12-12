@@ -135,7 +135,8 @@ services:
       retries: 10
 
   # One-shot: (re)creates the read-only role Grafana's Postgres data sources log in as, so public
-  # dashboard viewers never reach the database as the pipeline (super)user. Idempotent, runs on every up.
+  # dashboard viewers never reach the database as the pipeline (super)user, and loads the map region
+  # (GRAFANA_MAP_BOUNDING_BOXES) into serving.map_bounds. Idempotent, runs on every up.
   grafana-db-role:
     image: postgres:16
     restart: on-failure
@@ -151,13 +152,18 @@ services:
       - "reader=${GRAFANA_DB_USER:-grafana_reader}"
       - "-v"
       - "reader_password=${GRAFANA_DB_PASSWORD:?set GRAFANA_DB_PASSWORD in .env (Grafana's read-only Postgres role)}"
+      - "-v"
+      - "map_boxes=${GRAFANA_MAP_BOUNDING_BOXES:-[[[-90, -180], [90, 180]]]}"
       - "-f"
       - "/sql/grafana_reader.sql"
+      - "-f"
+      - "/sql/grafana_map_bounds.sql"
     environment:
       PGUSER: ${POSTGRES_USER}
       PGPASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./infra/postgres/grafana_reader.sql:/sql/grafana_reader.sql:ro
+      - ./infra/postgres/grafana_map_bounds.sql:/sql/grafana_map_bounds.sql:ro
     depends_on:
       postgres:
         condition: service_healthy

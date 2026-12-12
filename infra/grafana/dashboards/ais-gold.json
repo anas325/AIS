@@ -399,7 +399,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "\nSELECT round(avg(p.lat)::numeric, 5)::float AS latitude, round(avg(p.lon)::numeric, 5)::float AS longitude,\n       count(*) AS positions, count(DISTINCT p.mmsi) AS vessels\nFROM analytics.fct_vessel_positions p\nLEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\nGROUP BY floor(p.lat * 2), floor(p.lon * 2)\nORDER BY positions DESC LIMIT 5000"
+          "rawSql": "\nSELECT round(avg(p.lat)::numeric, 5)::float AS latitude, round(avg(p.lon)::numeric, 5)::float AS longitude,\n       count(*) AS positions, count(DISTINCT p.mmsi) AS vessels\nFROM analytics.fct_vessel_positions p\nLEFT JOIN analytics.dim_vessel v USING (mmsi)\nWHERE COALESCE(v.ship_category, 'Unknown') IN ($category)\n  AND EXISTS (SELECT 1 FROM serving.map_bounds b WHERE p.lat BETWEEN b.lat_lo AND b.lat_hi AND p.lon BETWEEN b.lon_lo AND b.lon_hi)\nGROUP BY floor(p.lat * 2), floor(p.lon * 2)\nORDER BY positions DESC LIMIT 5000"
         }
       ],
       "fieldConfig": {

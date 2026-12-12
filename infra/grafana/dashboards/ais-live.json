@@ -419,7 +419,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT round(avg(lat)::numeric, 5)::float AS latitude, round(avg(lon)::numeric, 5)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\nGROUP BY floor(lat * 2), floor(lon * 2) ORDER BY vessels DESC LIMIT 5000"
+          "rawSql": "SELECT round(avg(lat)::numeric, 5)::float AS latitude, round(avg(lon)::numeric, 5)::float AS longitude,\n       count(*) AS vessels, round(avg(sog_knots)::numeric, 1)::float AS avg_speed_kn\nFROM serving.vessel_latest WHERE event_ts > now() - interval '30 minutes'\n  AND EXISTS (SELECT 1 FROM serving.map_bounds b WHERE lat BETWEEN b.lat_lo AND b.lat_hi AND lon BETWEEN b.lon_lo AND b.lon_hi)\nGROUP BY floor(lat * 2), floor(lon * 2) ORDER BY vessels DESC LIMIT 5000"
         }
       ],
       "fieldConfig": {

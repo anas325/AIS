@@ -3,8 +3,9 @@
 #   infra/grafana/maps/port-geofences-gold.geojson  radius per harbor size (dim_port.geofence_radius_km, as dbt uses)
 #   infra/grafana/maps/port-geofences-live.geojson  flat GEOFENCE_RADIUS_KM (default 5, as the streaming job uses)
 # Grafana serves that folder at public/maps/ais/ (see docker-compose.yml). Needs Postgres up and
-# analytics.dim_port built by dbt. Only ports inside AIS_BOUNDING_BOXES are written. Ports rarely
-# change: rerun after a dbt run that changes ports or radii, or after changing the bounding boxes.
+# analytics.dim_port built by dbt. Only ports inside the map region (serving.map_bounds, loaded from
+# GRAFANA_MAP_BOUNDING_BOXES by the grafana-db-role service) are written. Ports rarely change: rerun
+# after a dbt run that changes ports or radii, or after changing the map region.
 # Usage, from anywhere in the repo on the host running the stack: infra/grafana/make_port_geofences.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -12,8 +13,6 @@ cd "$(dirname "$0")/../.."
 env_get() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]\$//" || true; }
 
 PG_USER="${POSTGRES_USER:-$(env_get POSTGRES_USER)}"
-BOXES="${AIS_BOUNDING_BOXES:-$(env_get AIS_BOUNDING_BOXES)}"
-BOXES="${BOXES:-[[[-90, -180], [90, 180]]]}"
 LIVE_RADIUS="${GEOFENCE_RADIUS_KM:-$(env_get GEOFENCE_RADIUS_KM)}"
 LIVE_RADIUS="${LIVE_RADIUS:-5}"
 OUT=infra/grafana/maps
@@ -22,13 +21,9 @@ mkdir -p "$OUT"
 # $1: SQL for the radius in km (a dim_port column or a number), $2: output file name
 generate() {
   docker compose exec -T postgres psql -U "$PG_USER" -d ais -At -v ON_ERROR_STOP=1 \
-    -v boxes="$BOXES" -v radius="$1" >"$OUT/$2.tmp" <<'SQL'
+    -v radius="$1" >"$OUT/$2.tmp" <<'SQL'
 WITH boxes AS (
-    SELECT least((b->0->>0)::float8, (b->1->>0)::float8)    AS lat_lo,
-           greatest((b->0->>0)::float8, (b->1->>0)::float8) AS lat_hi,
-           least((b->0->>1)::float8, (b->1->>1)::float8)    AS lon_lo,
-           greatest((b->0->>1)::float8, (b->1->>1)::float8) AS lon_hi
-    FROM jsonb_array_elements(:'boxes'::jsonb) AS b
+    SELECT lat_lo, lat_hi, lon_lo, lon_hi FROM serving.map_bounds
 ), ports AS (
     SELECT d.port_id, d.port_name, d.harbor_size, d.lat, d.lon, (:radius)::float8 AS radius_km
     FROM analytics.dim_port AS d
